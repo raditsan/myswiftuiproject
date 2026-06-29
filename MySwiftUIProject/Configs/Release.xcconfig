@@ -1,0 +1,11 @@
+// Release.xcconfig
+// Configuration settings file format documentation can be found at:
+// https://help.apple.com/xcode/#/dev745c5c974
+
+#include "Shared.xcconfig"
+
+// App Name for Release Build
+APP_NAME = My SwiftUI Project
+
+// Bundle Identifier for Release Build
+PRODUCT_BUNDLE_IDENTIFIER = id.kucingoyen.myswiftuiproject

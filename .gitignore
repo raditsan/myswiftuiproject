@@ -1,0 +1,15 @@
+/.idea/
+xcuserdata/
+.DS_Store
+DerivedData/
+.build/
+.swiftpm/
+**/xcuserdata/
+
+/MySwiftUIProject.xcodeproj/project.xcworkspace/xcuserdata/
+/MySwiftUIProject.xcodeproj/project.xcworkspace/xcuserdata/*
+/MySwiftUIProject.xcodeproj/project.xcworkspace/xcuserdata/*.xcuserdatad
+/MySwiftUIProject.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+/build.log
+/.derivedData/
+/*.log

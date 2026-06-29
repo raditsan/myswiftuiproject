@@ -1,0 +1,11 @@
+// Debug.xcconfig
+// Configuration settings file format documentation can be found at:
+// https://help.apple.com/xcode/#/dev745c5c974
+
+#include "Shared.xcconfig"
+
+// App Name for Debug Build
+APP_NAME = My SwiftUI Project
+
+// Bundle Identifier for Debug Build
+PRODUCT_BUNDLE_IDENTIFIER = id.kucingoyen.myswiftuiproject

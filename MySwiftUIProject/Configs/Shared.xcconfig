@@ -1,0 +1,11 @@
+// Shared.xcconfig
+// Configuration settings file format documentation can be found at:
+// https://help.apple.com/xcode/#/dev745c5c974
+
+// Versioning
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
+
+// App Display Name (Dynamic Configuration)
+INFOPLIST_KEY_CFBundleDisplayName = $(APP_NAME)
+INFOPLIST_KEY_CFBundleName = $(APP_NAME)
