@@ -63,11 +63,11 @@ final class MySwiftUIProjectTests: XCTestCase {
         let dto = PostDTO(id: 1, title: "Remote Title", body: "Remote Body", userId: 1)
         mockRemote.posts = [dto]
         
-        let repo = PostRepositoryImpl(
-            remoteDataSource: mockRemote,
-            localDataSource: mockLocal,
-            mapper: mapper
-        )
+        Container.shared.register(PostRemoteDataSource.self, mockRemote)
+        Container.shared.register(PostLocalDataSource.self, mockLocal)
+        Container.shared.register(PostMapper.self, mapper)
+        
+        let repo = PostRepositoryImpl()
         
         // When
         let posts = try await repo.fetchPosts(forceRefresh: true)

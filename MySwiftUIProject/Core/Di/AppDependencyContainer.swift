@@ -120,6 +120,10 @@ extension Container {
         Factory(cached: true) { URLSessionAPIClient() }
     }
     
+    public var imageCache: Factory<ImageCache> {
+        Factory(cached: true) { InMemoryImageCache() }
+    }
+    
     // MARK: - Data Sources
     public var postRemoteDataSource: Factory<PostRemoteDataSource> {
         Factory(cached: true) { PostRemoteDataSourceImpl() }

@@ -218,15 +218,23 @@ extension HomeView {
                     router.navigate(to: .postDetail(post))
                 }) {
                     HStack(spacing: 14) {
-                        // Left Icon Thumbnail
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(Color.indigo.opacity(0.1))
-                                .frame(width: 48, height: 48)
-                            Image(systemName: "doc.text.fill")
-                                .foregroundColor(.indigo)
-                                .font(.title3)
+                        // Left Thumbnail (RemoteImage)
+                        RemoteImage(url: URL(string: "https://picsum.photos/id/\((post.id % 50) + 10)/100/100")) { image in
+                            image
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                        } placeholder: {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(Color.indigo.opacity(0.1))
+                                Image(systemName: "doc.text.fill")
+                                    .foregroundColor(.indigo)
+                                    .font(.title3)
+                            }
                         }
+                        .frame(width: 48, height: 48)
+                        .cornerRadius(10)
+                        .clipped()
                         
                         // Middle Metadata
                         VStack(alignment: .leading, spacing: 6) {

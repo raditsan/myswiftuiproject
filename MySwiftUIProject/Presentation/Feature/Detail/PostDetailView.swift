@@ -32,9 +32,26 @@ public struct PostDetailView: View {
                         .fontWeight(.black)
                         .foregroundColor(.primary)
                 }
+                // Header Image
+                RemoteImage(url: URL(string: "https://picsum.photos/id/\((viewModel.post.id % 50) + 10)/600/400")) { image in
+                    image
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(height: 200)
+                        .clipped()
+                        .cornerRadius(16)
+                        .shadow(color: Color.black.opacity(0.05), radius: 6, x: 0, y: 3)
+                } placeholder: {
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(Color.systemGray6)
+                        .frame(height: 200)
+                        .overlay(
+                            ProgressView()
+                                .tint(.indigo)
+                        )
+                }
                 .padding(.horizontal)
-                .padding(.top, 16)
-                
+
                 // Body content Card
                 VStack(alignment: .leading, spacing: 16) {
                     Text(viewModel.post.body)
