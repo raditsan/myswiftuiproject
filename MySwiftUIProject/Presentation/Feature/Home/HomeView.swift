@@ -8,12 +8,11 @@
 import SwiftUI
 
 public struct HomeView: View {
-    @ObservedObject var viewModel: HomeViewModel
+    @StateObject var viewModel = HomeViewModel()
     @EnvironmentObject var router: AppRouter
     @AppStorage("app_language") var appLanguage: String = "en"
     
-    public init(viewModel: HomeViewModel) {
-        self.viewModel = viewModel
+    public init() {
     }
     
     public var body: some View {
