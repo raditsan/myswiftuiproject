@@ -243,3 +243,50 @@ The script will automatically:
 4. Replace the main `PRODUCT_BUNDLE_IDENTIFIER` and automatically append `.Tests`/`.UITests` suffixes for test schemes.
 5. Clean temporary Xcode cache files.
 
+
+---
+
+## 🛠️ Automated Feature Management
+
+We provide custom automation scripts to easily create or delete features following our strict **Clean Architecture + MVVM-R** structure and file naming conventions.
+
+### 1. Generating a Feature (`create_feature.sh`)
+
+This script generates all boilerplate files and automatically registers them in the central router, view factory, and dependency injection container.
+
+#### Run Interactively:
+```bash
+./create_feature.sh
+```
+
+#### Run Non-Interactively (Quick Command):
+- **UI & Navigation Only (MVVM-R)**:
+  ```bash
+  ./create_feature.sh <FeatureName> ui
+  ```
+- **Full Clean Architecture (UI + Domain + Data)**:
+  ```bash
+  ./create_feature.sh <FeatureName> full
+  ```
+
+#### Sub-Features & Feature Grouping:
+To organize sub-features inside parent directories (e.g. `BookingDetailReceipt` inside `BookingDetail`), use a path-based format with a `/` separator:
+```bash
+./create_feature.sh BookingDetail/BookingDetailReceipt full
+```
+*Note: If the parent route (`BookingDetailRoute`) already exists, the script will automatically append the sub-route case to the parent route files instead of creating separate route files.*
+
+---
+
+### 2. Deleting a Feature (`remove_feature.sh`)
+
+This script deletes all generated files of a feature, cleans up empty directories, and completely reverts registrations in router, factory, and DI files.
+
+#### Usage:
+```bash
+./remove_feature.sh <FeatureName>
+# Or for sub-features:
+./remove_feature.sh BookingDetail/BookingDetailReceipt
+```
+*Note: If deleting the last remaining sub-feature of a group, the script will automatically delete the parent route/destination files and clean up global routing definitions.*
+
