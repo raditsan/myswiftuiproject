@@ -77,7 +77,7 @@ def main():
     
     extensions_to_replace = {
         '.swift', '.plist', '.strings', '.yml', '.yaml', '.json', '.sh', '.md', 
-        '.xcconfig', '.pbxproj', '.xcscheme', '.storyboard', '.xib', '.claudemd', '.cursorrules'
+        '.xcconfig', '.pbxproj', '.xcscheme', '.storyboard', '.xib', '.claudemd', '.cursorrules', '.py'
     }
     
     for root, dirs, files in os.walk(workspace_root):
@@ -108,15 +108,7 @@ def main():
                         content = content.replace(old_bundle_id, new_bundle_id)
                         modified = True
                         
-                    # Replace test bundle identifiers specifically in project.pbxproj
-                    if file == 'project.pbxproj':
-                        if "info.radits.myswiftuiproject.MySwiftUIProjectTests" in content:
-                            content = content.replace("info.radits.myswiftuiproject.MySwiftUIProjectTests", f"{new_bundle_id}Tests")
-                            modified = True
-                        if "info.radits.myswiftuiproject.MySwiftUIProjectUITests" in content:
-                            content = content.replace("info.radits.myswiftuiproject.MySwiftUIProjectUITests", f"{new_bundle_id}UITests")
-                            modified = True
-                            
+
                     # Modify APP_NAME configurations inside Config files
                     if file in ('Debug.xcconfig', 'Release.xcconfig'):
                         # Replace APP_NAME = ...

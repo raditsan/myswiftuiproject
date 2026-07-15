@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-#
-#  create_feature.py
-#  MySwiftUIProject
-#
-#  Created by Antigravity on 15/07/26.
-#
 
 import os
 import sys
