@@ -26,7 +26,7 @@ public final class ThemeManager: ObservableObject {
 
     // MARK: - Brand Colors (proxy to AppColor)
 
-    public var primaryColor: Color    { AppColor.brand }
-    public var accentColor:  Color    { AppColor.accent }
-    public var gradient:     LinearGradient { AppColor.gradient }
+    public var primaryColor: Color { AppColor.brand }
+    public var accentColor: Color { AppColor.accent }
+    public var gradient: LinearGradient { AppColor.gradient }
 }

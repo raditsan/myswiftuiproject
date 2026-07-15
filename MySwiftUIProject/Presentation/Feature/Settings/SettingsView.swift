@@ -33,7 +33,7 @@ public struct SettingsView: View {
                     .font(.title2)
                     .fontWeight(.bold)
 
-                Text(LocalizedString("about_description"))
+                Text(L10n.aboutDescription)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -44,7 +44,7 @@ public struct SettingsView: View {
             .listRowBackground(Color.clear)
 
             // Language Selection Section
-            Section(header: Text(LocalizedString("language"))
+            Section(header: Text(L10n.language)
                 .font(.footnote)
                 .fontWeight(.bold)
                 .foregroundColor(.indigo)
@@ -54,7 +54,7 @@ public struct SettingsView: View {
                     viewModel.selectLanguage("en")
                 }) {
                     HStack {
-                        Text(LocalizedString("english"))
+                        Text(L10n.english)
                             .foregroundColor(.primary)
                         Spacer()
                         if viewModel.appLanguage == "en" {
@@ -72,7 +72,7 @@ public struct SettingsView: View {
                     viewModel.selectLanguage("id")
                 }) {
                     HStack {
-                        Text(LocalizedString("indonesian"))
+                        Text(L10n.indonesian)
                             .foregroundColor(.primary)
                         Spacer()
                         if viewModel.appLanguage == "id" {
@@ -87,7 +87,7 @@ public struct SettingsView: View {
             }
 
             // Theme Selection Section
-            Section(header: Text(LocalizedString("theme"))
+            Section(header: Text(L10n.theme)
                 .font(.footnote)
                 .fontWeight(.bold)
                 .foregroundColor(.indigo)
@@ -97,7 +97,7 @@ public struct SettingsView: View {
                     viewModel.selectTheme("system")
                 }) {
                     HStack {
-                        Label(LocalizedString("system"), systemImage: "circle.righthalf.filled")
+                        Label(L10n.system, systemImage: "circle.righthalf.filled")
                             .foregroundColor(.primary)
                         Spacer()
                         if viewModel.appTheme == "system" {
@@ -115,7 +115,7 @@ public struct SettingsView: View {
                     viewModel.selectTheme("light")
                 }) {
                     HStack {
-                        Label(LocalizedString("light"), systemImage: "sun.max.fill")
+                        Label(L10n.light, systemImage: "sun.max.fill")
                             .foregroundColor(.primary)
                         Spacer()
                         if viewModel.appTheme == "light" {
@@ -133,7 +133,7 @@ public struct SettingsView: View {
                     viewModel.selectTheme("dark")
                 }) {
                     HStack {
-                        Label(LocalizedString("dark"), systemImage: "moon.fill")
+                        Label(L10n.dark, systemImage: "moon.fill")
                             .foregroundColor(.primary)
                         Spacer()
                         if viewModel.appTheme == "dark" {
@@ -147,25 +147,62 @@ public struct SettingsView: View {
                 .buttonStyle(.plain)
             }
 
+            // Dummy Features Section
+            Section(header: Text("DUMMY FEATURES (POP BACK DEMO)")
+                .font(.footnote)
+                .fontWeight(.bold)
+                .foregroundColor(.indigo)
+            ) {
+                Button(action: {
+                    router.navigate(to: .booking(.screen1))
+                }) {
+                    Label("Booking Feature (5 Screens)", systemImage: "calendar")
+                }
+                
+                Button(action: {
+                    router.navigate(to: .payment(.screen1))
+                }) {
+                    Label("Payment Feature (5 Screens)", systemImage: "creditcard")
+                }
+                
+                Button(action: {
+                    router.navigate(to: .profile(.screen1))
+                }) {
+                    Label("Profile Feature (5 Screens)", systemImage: "person.crop.circle")
+                }
+                
+                Button(action: {
+                    router.navigate(to: .search(.screen1))
+                }) {
+                    Label("Search Feature (5 Screens)", systemImage: "magnifyingglass")
+                }
+                
+                Button(action: {
+                    router.navigate(to: .support(.screen1))
+                }) {
+                    Label("Support Feature (5 Screens)", systemImage: "questionmark.circle")
+                }
+            }
+
             // App Info Section
-            Section(header: Text(LocalizedString("app_info"))
+            Section(header: Text(L10n.appInfo)
                 .font(.footnote)
                 .fontWeight(.bold)
                 .foregroundColor(.indigo)
             ) {
                 HStack {
-                    Label(LocalizedString("app_version"), systemImage: "info.circle")
+                    Label(L10n.appVersion, systemImage: "info.circle")
                         .foregroundColor(.primary)
                     Spacer()
                     Text(viewModel.appVersionAndBuild)
                         .foregroundColor(.secondary)
                 }
-                Link(destination: URL(string: "https://www.linkedin.com/in/raditsan/")!) {
+                Link(destination: AppConstants.Developer.linkedinURL) {
                     HStack {
-                        Label(LocalizedString("developer"), systemImage: "person.crop.circle")
+                        Label(L10n.developer, systemImage: "person.crop.circle")
                             .foregroundColor(.primary)
                         Spacer()
-                        Text("Raditsan")
+                        Text(AppConstants.Developer.name)
                             .foregroundColor(.secondary)
                     }
                 }
@@ -173,9 +210,9 @@ public struct SettingsView: View {
 
             // Actions Section
             Section {
-                Link(destination: URL(string: "mailto:support@myswiftuiproject.example.com")!) {
+                Link(destination: AppConstants.Contact.supportEmailURL) {
                     HStack {
-                        Label(LocalizedString("feedback"), systemImage: "envelope")
+                        Label(L10n.feedback, systemImage: "envelope")
                             .foregroundColor(.primary)
                         Spacer()
                         Image(systemName: "arrow.up.forward.app")
@@ -184,9 +221,9 @@ public struct SettingsView: View {
                     }
                 }
 
-                Link(destination: URL(string: "https://sites.google.com/view/privacy-scan-document-pdf")!) {
+                Link(destination: AppConstants.Legal.privacyPolicyURL) {
                     HStack {
-                        Label(LocalizedString("privacy_policy"), systemImage: "hand.raised.fill")
+                        Label(L10n.privacyPolicy, systemImage: "hand.raised.fill")
                             .foregroundColor(.primary)
                         Spacer()
                         Image(systemName: "arrow.up.forward.app")
@@ -197,11 +234,11 @@ public struct SettingsView: View {
             }
         }
         .listStyle(InsetGroupedListStyle())
-        .navigationTitle(LocalizedString("settings"))
+        .navigationTitle(L10n.settings)
         .navigationBarTitleDisplayMode(.inline)
         .environment(\.locale, Locale(identifier: viewModel.appLanguage))
         .alert(Text(viewModel.alertMessage), isPresented: $viewModel.isShowingAlert) {
-            Button("ok", role: .cancel) {}
+            Button(L10n.ok, role: .cancel) {}
         }
     }
 }

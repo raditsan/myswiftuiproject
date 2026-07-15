@@ -17,7 +17,6 @@ public extension Color {
     static let amber = Color(red: 1.0, green: 0.75, blue: 0.0)
 }
 
-
 // MARK: - Shutter Button Styling
 
 public struct ShutterButtonStyle: ButtonStyle {
@@ -34,21 +33,21 @@ public struct ShutterButtonStyle: ButtonStyle {
 public struct FullScreenImageView: View {
     let uiImage: UIImage?
     @Environment(\.dismiss) var dismiss
-    
+
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
-    
+
     public init(uiImage: UIImage?) {
         self.uiImage = uiImage
     }
-    
+
     public var body: some View {
         NavigationView {
             ZStack {
                 Color.black.ignoresSafeArea()
-                
+
                 if let image = uiImage {
                     Image(uiImage: image)
                         .resizable()
@@ -105,14 +104,14 @@ public struct FullScreenImageView: View {
                             }
                         }
                 } else {
-                    Text("image_not_available")
+                    Text(L10n.imageNotAvailable)
                         .foregroundColor(.white)
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(LocalizedString("close")) {
+                    Button(L10n.close) {
                         dismiss()
                     }
                     .foregroundColor(.white)

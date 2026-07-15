@@ -12,12 +12,10 @@ public protocol FetchPostDetailUseCase: Sendable {
 }
 
 public final class FetchPostDetailUseCaseImpl: FetchPostDetailUseCase {
-    private let repository: PostRepository
-    
-    public init(repository: PostRepository = Container.shared.postRepository.resolve()) {
-        self.repository = repository
-    }
-    
+    @Injected(\.postRepository) private var repository: PostRepository
+
+    public init() {}
+
     public func execute(id: Int) async throws -> Post {
         try await repository.fetchPostDetail(id: id)
     }

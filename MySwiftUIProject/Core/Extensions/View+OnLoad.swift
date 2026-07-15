@@ -10,7 +10,7 @@ import SwiftUI
 public struct ViewOnLoadModifier: ViewModifier {
     @State private var hasLoaded = false
     let action: () -> Void
-    
+
     public func body(content: Content) -> some View {
         content.onAppear {
             if !hasLoaded {

@@ -13,17 +13,17 @@ public final class HomeViewModel: ObservableObject {
     @Published public var posts: [Post] = []
     @Published public var searchText: String = ""
     @Published public var isLoading = false
-    @Published public var errorMessage: String? = nil
-    
+    @Published public var errorMessage: String?
+
     // Creating post form fields
     @Published public var isShowingCreateSheet = false
     @Published public var titleInput = ""
     @Published public var bodyInput = ""
-    
-    private let fetchPostsUseCase: FetchPostsUseCase
-    private let createPostUseCase: CreatePostUseCase
-    private let deletePostUseCase: DeletePostUseCase
-    
+
+    @Injected(\.fetchPostsUseCase) private var fetchPostsUseCase
+    @Injected(\.createPostUseCase) private var createPostUseCase
+    @Injected(\.deletePostUseCase) private var deletePostUseCase
+
     public var filteredPosts: [Post] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         if query.isEmpty {
@@ -32,21 +32,13 @@ public final class HomeViewModel: ObservableObject {
             return posts.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.body.localizedCaseInsensitiveContains(query) }
         }
     }
-    
-    public init(
-        fetchPostsUseCase: FetchPostsUseCase = Container.shared.fetchPostsUseCase.resolve(),
-        createPostUseCase: CreatePostUseCase = Container.shared.createPostUseCase.resolve(),
-        deletePostUseCase: DeletePostUseCase = Container.shared.deletePostUseCase.resolve()
-    ) {
-        self.fetchPostsUseCase = fetchPostsUseCase
-        self.createPostUseCase = createPostUseCase
-        self.deletePostUseCase = deletePostUseCase
-    }
-    
+
+    public init() {}
+
     public func loadPosts(forceRefresh: Bool = false) async {
         isLoading = true
         errorMessage = nil
-        
+
         do {
             let fetched = try await fetchPostsUseCase.execute(forceRefresh: forceRefresh)
             self.posts = fetched
@@ -55,22 +47,22 @@ public final class HomeViewModel: ObservableObject {
             self.errorMessage = error.localizedDescription
             AppLogger.shared.error("Failed to load API posts: \(error.localizedDescription)", category: .network)
         }
-        
+
         isLoading = false
     }
-    
+
     public func createPost() async {
         let trimmedTitle = titleInput.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedBody = bodyInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        
+
         guard !trimmedTitle.isEmpty, !trimmedBody.isEmpty else {
             errorMessage = "Title and body cannot be empty"
             return
         }
-        
+
         isLoading = true
         errorMessage = nil
-        
+
         do {
             let newPost = try await createPostUseCase.execute(title: trimmedTitle, body: trimmedBody)
             self.posts.insert(newPost, at: 0)
@@ -82,10 +74,10 @@ public final class HomeViewModel: ObservableObject {
             errorMessage = error.localizedDescription
             AppLogger.shared.error("Failed to create post: \(error.localizedDescription)", category: .network)
         }
-        
+
         isLoading = false
     }
-    
+
     public func deletePost(at offsets: IndexSet) {
         for index in offsets {
             let post = filteredPosts[index]

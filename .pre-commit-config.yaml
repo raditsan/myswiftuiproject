@@ -1,0 +1,63 @@
+# .pre-commit-config.yaml — MySwiftUIProject iOS Project
+# Docs: https://pre-commit.com
+#
+# Setup: run `pre-commit install` once after cloning.
+# Manual run: `pre-commit run --all-files`
+
+repos:
+  # ──────────────────────────────────────────
+  # General file hygiene
+  # ──────────────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        name: Trim trailing whitespace
+        exclude: '\.strings$'        # .strings files use trailing spaces in some editors
+      - id: end-of-file-fixer
+        name: Fix end of file
+        exclude: '\.pbxproj$'
+      - id: check-merge-conflict
+        name: Check for merge conflicts
+      - id: check-yaml
+        name: Validate YAML files
+      - id: check-json
+        name: Validate JSON files
+      - id: mixed-line-ending
+        name: Check mixed line endings
+        args: [--fix=lf]
+
+  # ──────────────────────────────────────────
+  # SwiftLint — lint & auto-correct Swift code
+  # ──────────────────────────────────────────
+  - repo: local
+    hooks:
+      - id: swiftlint
+        name: SwiftLint
+        language: script
+        entry: /opt/homebrew/bin/swiftlint
+        args:
+          - lint
+          - --fix
+          - --config
+          - .swiftlint.yml
+          - --quiet
+        types: [swift]
+        pass_filenames: false
+
+  # ──────────────────────────────────────────
+  # SwiftGen — regenerate if strings/assets changed
+  # ──────────────────────────────────────────
+  - repo: local
+    hooks:
+      - id: swiftgen
+        name: SwiftGen (regenerate on strings/assets change)
+        language: script
+        entry: /opt/homebrew/bin/swiftgen
+        args:
+          - config
+          - run
+          - --config
+          - swiftgen.yml
+        pass_filenames: false
+        files: '(\.strings|\.xcassets|swiftgen\.yml)$'

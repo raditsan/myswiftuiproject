@@ -14,36 +14,30 @@ public final class PostDetailViewModel: ObservableObject {
     @Published public var titleInput: String = ""
     @Published public var bodyInput: String = ""
     @Published public var isLoading = false
-    @Published public var errorMessage: String? = nil
+    @Published public var errorMessage: String?
     @Published public var isShowingEditSheet = false
-    
-    private let updatePostUseCase: UpdatePostUseCase
-    private let deletePostUseCase: DeletePostUseCase
-    
-    public init(
-        post: Post,
-        updatePostUseCase: UpdatePostUseCase = Container.shared.updatePostUseCase.resolve(),
-        deletePostUseCase: DeletePostUseCase = Container.shared.deletePostUseCase.resolve()
-    ) {
+
+    @Injected(\.updatePostUseCase) private var updatePostUseCase
+    @Injected(\.deletePostUseCase) private var deletePostUseCase
+
+    public init(post: Post) {
         self.post = post
         self.titleInput = post.title
         self.bodyInput = post.body
-        self.updatePostUseCase = updatePostUseCase
-        self.deletePostUseCase = deletePostUseCase
     }
-    
+
     public func updatePost() async {
         let trimmedTitle = titleInput.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedBody = bodyInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        
+
         guard !trimmedTitle.isEmpty, !trimmedBody.isEmpty else {
             errorMessage = "Title and body cannot be empty"
             return
         }
-        
+
         isLoading = true
         errorMessage = nil
-        
+
         do {
             let updated = try await updatePostUseCase.execute(id: post.id, title: trimmedTitle, body: trimmedBody)
             self.post = updated
@@ -53,14 +47,14 @@ public final class PostDetailViewModel: ObservableObject {
             errorMessage = error.localizedDescription
             AppLogger.shared.error("Failed to update post \(post.id): \(error.localizedDescription)", category: .network)
         }
-        
+
         isLoading = false
     }
-    
+
     public func deletePost() async -> Bool {
         isLoading = true
         errorMessage = nil
-        
+
         do {
             try await deletePostUseCase.execute(id: post.id)
             AppLogger.shared.info("Successfully deleted post \(post.id)", category: .general)

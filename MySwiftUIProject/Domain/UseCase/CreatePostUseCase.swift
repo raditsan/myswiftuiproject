@@ -12,12 +12,10 @@ public protocol CreatePostUseCase: Sendable {
 }
 
 public final class CreatePostUseCaseImpl: CreatePostUseCase {
-    private let repository: PostRepository
-    
-    public init(repository: PostRepository = Container.shared.postRepository.resolve()) {
-        self.repository = repository
-    }
-    
+    @Injected(\.postRepository) private var repository: PostRepository
+
+    public init() {}
+
     public func execute(title: String, body: String) async throws -> Post {
         try await repository.createPost(title: title, body: body)
     }

@@ -16,20 +16,18 @@ public protocol PostRemoteDataSource: Sendable {
 }
 
 public final class PostRemoteDataSourceImpl: PostRemoteDataSource, @unchecked Sendable {
-    private let apiClient: APIClient
-    
-    public init(apiClient: APIClient = Container.shared.apiClient.resolve()) {
-        self.apiClient = apiClient
-    }
-    
+    @Injected(\.apiClient) private var apiClient: APIClient
+
+    public init() {}
+
     public func fetchPosts() async throws -> [PostDTO] {
         try await apiClient.request(PostEndpoint.getPosts)
     }
-    
+
     public func fetchPostDetail(id: Int) async throws -> PostDTO {
         try await apiClient.request(PostEndpoint.getPostDetail(id: id))
     }
-    
+
     public func createPost(dto: PostDTO) async throws -> PostDTO {
         let encoder = JSONEncoder()
         let bodyData: Data
@@ -40,7 +38,7 @@ public final class PostRemoteDataSourceImpl: PostRemoteDataSource, @unchecked Se
         }
         return try await apiClient.request(PostEndpoint.createPost(body: bodyData))
     }
-    
+
     public func updatePost(id: Int, dto: PostDTO) async throws -> PostDTO {
         let encoder = JSONEncoder()
         let bodyData: Data
@@ -51,7 +49,7 @@ public final class PostRemoteDataSourceImpl: PostRemoteDataSource, @unchecked Se
         }
         return try await apiClient.request(PostEndpoint.updatePost(id: id, body: bodyData))
     }
-    
+
     public func deletePost(id: Int) async throws {
         let _: EmptyResponseDTO = try await apiClient.request(PostEndpoint.deletePost(id: id))
     }

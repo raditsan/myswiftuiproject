@@ -9,3 +9,9 @@ CURRENT_PROJECT_VERSION = 1
 // App Display Name (Dynamic Configuration)
 INFOPLIST_KEY_CFBundleDisplayName = $(APP_NAME)
 INFOPLIST_KEY_CFBundleName = $(APP_NAME)
+
+// Bundle Identifier
+PRODUCT_BUNDLE_IDENTIFIER = id.kucingoyen.myswiftuiproject
+
+// Minimum iOS Deployment Target
+IPHONEOS_DEPLOYMENT_TARGET = 15.0

@@ -71,7 +71,7 @@ public struct AppScreenBackgroundModifier: ViewModifier {
 ///     Image(systemName: "star").appIconContainer()
 ///     Image(systemName: "star").appIconContainer(size: .appSize.thumbnail, color: .appColor.brand)
 public struct AppIconContainerModifier: ViewModifier {
-    let size:  CGFloat
+    let size: CGFloat
     let color: Color
 
     public func body(content: Content) -> some View {

@@ -17,25 +17,25 @@ public enum LogCategory: String {
 
 public final class AppLogger: Sendable {
     public static let shared = AppLogger()
-    
+
     private init() {}
-    
+
     public func info(_ message: String, category: LogCategory = .general) {
         log(message, level: .info, category: category)
     }
-    
+
     public func debug(_ message: String, category: LogCategory = .general) {
         log(message, level: .debug, category: category)
     }
-    
+
     public func warning(_ message: String, category: LogCategory = .general) {
         log(message, level: .warning, category: category)
     }
-    
+
     public func error(_ message: String, category: LogCategory = .general) {
         log(message, level: .error, category: category)
     }
-    
+
     private func log(_ message: String, level: LogLevel, category: LogCategory) {
         let emoji: String
         switch level {
@@ -44,20 +44,20 @@ public final class AppLogger: Sendable {
         case .warning: emoji = "⚠️"
         case .error: emoji = "❌"
         }
-        
+
         let timestamp = getTimestamp()
         let logString = "[\(timestamp)] \(emoji) [\(category.rawValue)] \(message)"
-        
+
         #if DEBUG
-        print(logString)
+        print(logString) // swiftlint:disable:this no_print_statement
         #endif
-        
+
         let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil || NSClassFromString("XCTestCase") != nil
         guard !isTesting else { return }
-        
+
         // System Logger integration (iOS 14+)
         if #available(iOS 14.0, *) {
-            let systemLogger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "info.radits.myswiftuiproject", category: category.rawValue)
+            let systemLogger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.example.myproject", category: category.rawValue)
             switch level {
             case .info: systemLogger.info("\(message, privacy: .public)")
             case .debug: systemLogger.debug("\(message, privacy: .public)")
@@ -66,13 +66,13 @@ public final class AppLogger: Sendable {
             }
         }
     }
-    
+
     private func getTimestamp() -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
         return formatter.string(from: Date())
     }
-    
+
     private enum LogLevel {
         case info
         case debug

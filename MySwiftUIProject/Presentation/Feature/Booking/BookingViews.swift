@@ -1,0 +1,105 @@
+//
+//  BookingViews.swift
+//  MySwiftUIProject
+//
+
+import SwiftUI
+
+public struct BookingScreen1: View {
+    @EnvironmentObject var router: AppRouter
+    
+    public init() {}
+    
+    public var body: some View {
+        VStack(spacing: 20) {
+            Text("Booking Step 1")
+                .font(.largeTitle.bold())
+            Button("Next: Step 2") {
+                router.navigate(to: .booking(.screen2))
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .navigationTitle("Booking 1")
+    }
+}
+
+public struct BookingScreen2: View {
+    @EnvironmentObject var router: AppRouter
+    
+    public init() {}
+    
+    public var body: some View {
+        VStack(spacing: 20) {
+            Text("Booking Step 2")
+                .font(.largeTitle.bold())
+                .foregroundColor(.green)
+            Button("Next: Step 3") {
+                router.navigate(to: .booking(.screen3))
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .navigationTitle("Booking 2")
+    }
+}
+
+public struct BookingScreen3: View {
+    @EnvironmentObject var router: AppRouter
+    
+    public init() {}
+    
+    public var body: some View {
+        VStack(spacing: 20) {
+            Text("Booking Step 3")
+                .font(.largeTitle.bold())
+            Button("Next: Step 4") {
+                router.navigate(to: .booking(.screen4))
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .navigationTitle("Booking 3")
+    }
+}
+
+public struct BookingScreen4: View {
+    @EnvironmentObject var router: AppRouter
+    
+    public init() {}
+    
+    public var body: some View {
+        VStack(spacing: 20) {
+            Text("Booking Step 4")
+                .font(.largeTitle.bold())
+            Button("Next: Step 5") {
+                router.navigate(to: .booking(.screen5))
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .navigationTitle("Booking 4")
+    }
+}
+
+public struct BookingScreen5: View {
+    @EnvironmentObject var router: AppRouter
+    
+    public init() {}
+    
+    public var body: some View {
+        VStack(spacing: 20) {
+            Text("Booking Step 5")
+                .font(.largeTitle.bold())
+                .foregroundColor(.red)
+            
+            Button("Pop directly to Step 2") {
+                router.popToRoute(.booking(.screen2))
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.green)
+            
+            Button("Pop back (Normal)") {
+                router.pop()
+            }
+            .buttonStyle(.bordered)
+        }
+        .navigationTitle("Booking 5")
+    }
+}

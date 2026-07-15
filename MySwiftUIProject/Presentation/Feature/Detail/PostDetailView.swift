@@ -11,11 +11,11 @@ public struct PostDetailView: View {
     @ObservedObject var viewModel: PostDetailViewModel
     @EnvironmentObject var router: AppRouter
     @State private var isShowingDeleteAlert = false
-    
+
     public init(viewModel: PostDetailViewModel) {
         self.viewModel = viewModel
     }
-    
+
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -26,7 +26,7 @@ public struct PostDetailView: View {
                         .fontWeight(.bold)
                         .foregroundColor(.indigo)
                         .textCase(.uppercase)
-                    
+
                     Text(viewModel.post.title)
                         .font(.title2)
                         .fontWeight(.black)
@@ -65,7 +65,7 @@ public struct PostDetailView: View {
                 .cornerRadius(16)
                 .shadow(color: Color.black.opacity(0.03), radius: 8, x: 0, y: 4)
                 .padding(.horizontal)
-                
+
                 if let error = viewModel.errorMessage {
                     Text(error)
                         .font(.caption)
@@ -86,7 +86,7 @@ public struct PostDetailView: View {
                     Image(systemName: "pencil")
                         .foregroundColor(.indigo)
                 }
-                
+
                 Button(action: {
                     isShowingDeleteAlert = true
                 }) {
@@ -98,6 +98,7 @@ public struct PostDetailView: View {
         .alert(isPresented: $isShowingDeleteAlert) {
             Alert(
                 title: Text("Delete Post"),
+                // swiftlint:disable:next line_length
                 message: Text("Are you sure you want to delete this post? This operation will notify the API and update the local database cache."),
                 primaryButton: .destructive(Text("Delete")) {
                     Task {
@@ -111,7 +112,7 @@ public struct PostDetailView: View {
             )
         }
         .sheet(isPresented: $viewModel.isShowingEditSheet) {
-            NavigationStack {
+            NavigationView {
                 Form {
                     Section(header: Text("Post Details")) {
                         TextField("Title", text: $viewModel.titleInput)
@@ -136,7 +137,7 @@ public struct PostDetailView: View {
                                     await viewModel.updatePost()
                                 }
                             }
-                            .fontWeight(.bold)
+                            .font(.body.bold())
                             .foregroundColor(.indigo)
                         }
                     }

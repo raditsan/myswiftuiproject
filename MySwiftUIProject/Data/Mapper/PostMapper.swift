@@ -9,7 +9,7 @@ import Foundation
 
 public final class PostMapper: Sendable {
     public init() {}
-    
+
     public func mapToDomain(_ dto: PostDTO) -> Post {
         Post(
             id: dto.id ?? 0,
@@ -17,7 +17,7 @@ public final class PostMapper: Sendable {
             body: dto.body
         )
     }
-    
+
     public func mapToDTO(_ entity: Post) -> PostDTO {
         PostDTO(
             id: entity.id,

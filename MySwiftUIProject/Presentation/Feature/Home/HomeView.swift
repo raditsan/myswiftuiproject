@@ -11,19 +11,19 @@ public struct HomeView: View {
     @StateObject var viewModel = HomeViewModel()
     @EnvironmentObject var router: AppRouter
     @AppStorage("app_language") var appLanguage: String = "en"
-    
+
     public init() {
     }
-    
+
     public var body: some View {
         ZStack {
             Color(UIColor.systemGroupedBackground)
                 .ignoresSafeArea()
-            
+
             VStack(spacing: 0) {
                 // 1. Statistics Summary Header Card
                 renderStatsCard
-                
+
                 // 2. Main Posts List
                 if viewModel.isLoading && viewModel.posts.isEmpty {
                     Spacer()
@@ -36,13 +36,25 @@ public struct HomeView: View {
                     renderPostList
                 }
             }
-            
+
             // 3. Floating Action Button (FAB) for Creating Post
             renderFloatingActionButton
         }
         .navigationTitle(Text("API CRUD Posts"))
         .searchable(text: $viewModel.searchText, prompt: "Search posts...")
         .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button(action: {
+                    router.navigate(to: .demo(.screenA))
+                }) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.uturn.backward.circle")
+                        Text("Demo Pop")
+                    }
+                    .font(.footnote.bold())
+                    .foregroundColor(.indigo)
+                }
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button(action: {
                     router.navigate(to: .settings)
@@ -63,7 +75,7 @@ public struct HomeView: View {
             await viewModel.loadPosts(forceRefresh: true)
         }
         .sheet(isPresented: $viewModel.isShowingCreateSheet) {
-            NavigationStack {
+            NavigationView {
                 Form {
                     Section(header: Text("Post Information")) {
                         TextField("Title", text: $viewModel.titleInput)
@@ -88,7 +100,7 @@ public struct HomeView: View {
                                     await viewModel.createPost()
                                 }
                             }
-                            .fontWeight(.bold)
+                            .font(.body.bold())
                             .foregroundColor(.indigo)
                         }
                     }
@@ -100,7 +112,7 @@ public struct HomeView: View {
 
 // MARK: - Extension Subviews
 extension HomeView {
-    
+
     private var renderStatsCard: some View {
         HStack(spacing: 16) {
             // Total posts stat
@@ -122,7 +134,7 @@ extension HomeView {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(UIColor.secondarySystemGroupedBackground))
             .cornerRadius(12)
-            
+
             // Filtered posts stat
             VStack(alignment: .leading, spacing: 4) {
                 Text("FILTERED")
@@ -147,7 +159,7 @@ extension HomeView {
         .padding(.top, 10)
         .padding(.bottom, 6)
     }
-    
+
     private var renderEmptyState: some View {
         VStack {
             Spacer()
@@ -174,17 +186,17 @@ extension HomeView {
                             .font(.system(size: 50, weight: .semibold))
                             .foregroundColor(.indigo)
                     }
-                    
+
                     Text("No API Posts")
                         .font(.title3)
                         .fontWeight(.bold)
-                    
+
                     Text("Pull down to refresh or create a new post using the FAB below.")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 40)
-                    
+
                     Button(action: {
                         viewModel.titleInput = ""
                         viewModel.bodyInput = ""
@@ -209,7 +221,7 @@ extension HomeView {
             Spacer()
         }
     }
-    
+
     private var renderPostList: some View {
         List {
             ForEach(viewModel.filteredPosts) { post in
@@ -234,22 +246,22 @@ extension HomeView {
                         .frame(width: 48, height: 48)
                         .cornerRadius(10)
                         .clipped()
-                        
+
                         // Middle Metadata
                         VStack(alignment: .leading, spacing: 6) {
                             Text(post.title)
                                .font(.headline)
                                .foregroundColor(.primary)
                                .lineLimit(1)
-                            
+
                             Text(post.body)
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                                 .lineLimit(2)
                         }
-                        
+
                         Spacer()
-                        
+
                         Image(systemName: "chevron.right")
                             .font(.caption.bold())
                             .foregroundColor(Color(UIColor.tertiaryLabel))
@@ -262,7 +274,7 @@ extension HomeView {
         }
         .listStyle(InsetGroupedListStyle())
     }
-    
+
     private var renderFloatingActionButton: some View {
         VStack {
             Spacer()

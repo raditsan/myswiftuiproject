@@ -1,0 +1,53 @@
+//
+//  AppRouteDestination.swift
+//  MySwiftUIProject
+//
+//  Created by raditsan on 14/07/26.
+//
+
+import SwiftUI
+import UIKit
+
+// MARK: - App Route Destination
+/// Parameterless enum representing all target destinations in the navigation stack.
+/// Used for clean pop back matching without associated values.
+
+public enum AppRouteDestination: Hashable, Sendable {
+    case settings
+    case postDetail
+    case demo(PopBackDemoDestination)
+    case booking(BookingDestination)
+    case payment(PaymentDestination)
+    case profile(ProfileDestination)
+    case search(SearchDestination)
+    case support(SupportDestination)
+}
+
+// MARK: - Feature Destination Protocol
+public protocol FeatureDestination: CaseIterable, Sendable, Hashable {}
+
+// MARK: - Route Identifiable Protocol & Class
+
+public protocol RouteIdentifiable {
+    var routeDestination: AppRouteDestination? { get }
+}
+
+// MARK: - AppRouteType Protocol
+public protocol AppRouteType: Hashable {
+    associatedtype RouteView: View
+    var destination: AppRouteDestination { get }
+    @MainActor @ViewBuilder func makeView(factory: AppViewFactory) -> RouteView
+}
+
+public final class RouteHostingController<Content: View>: UIHostingController<Content>, RouteIdentifiable {
+    public let routeDestination: AppRouteDestination?
+    
+    public init(rootView: Content, routeDestination: AppRouteDestination?) {
+        self.routeDestination = routeDestination
+        super.init(rootView: rootView)
+    }
+    
+    @MainActor @objc required dynamic init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}

@@ -16,7 +16,7 @@ public enum NetworkError: LocalizedError, Sendable {
     case serverError(statusCode: Int)
     case decodingError(Error)
     case unknown(Error)
-    
+
     public var errorDescription: String? {
         switch self {
         case .invalidURL: return "Invalid URL endpoint."
@@ -30,7 +30,7 @@ public enum NetworkError: LocalizedError, Sendable {
         }
     }
 }
- 
+
 // Allow comparison of NetworkError in unit tests (excluding inner errors for ease)
 extension NetworkError: Equatable {
     public static func == (lhs: NetworkError, rhs: NetworkError) -> Bool {
@@ -40,7 +40,7 @@ extension NetworkError: Equatable {
         case (.unauthorized, .unauthorized): return true
         case (.forbidden, .forbidden): return true
         case (.notFound, .notFound): return true
-        case (.serverError(let l), .serverError(let r)): return l == r
+        case let (.serverError(lCode), .serverError(rCode)): return lCode == rCode
         case (.decodingError, .decodingError): return true
         case (.unknown, .unknown): return true
         default: return false

@@ -11,10 +11,10 @@ import SwiftUI
 public enum RemoteImagePhase {
     /// No image is loaded.
     case empty
-    
+
     /// An image was successfully loaded.
     case success(Image)
-    
+
     /// An image failed to load with an error.
     case failure(Error)
 }
@@ -24,10 +24,10 @@ public enum RemoteImagePhase {
 public struct RemoteImage<Content: View>: View {
     private let url: URL?
     private let content: (RemoteImagePhase) -> Content
-    
+
     private var cache: ImageCache = InMemoryImageCache.shared
     @State private var phase: RemoteImagePhase = .empty
-    
+
     /// Creates a remote image view that loads an image from a URL and passes the load phase to a closure.
     ///
     /// - Parameters:
@@ -40,45 +40,45 @@ public struct RemoteImage<Content: View>: View {
         self.url = url
         self.content = content
     }
-    
+
     public var body: some View {
         content(phase)
             .task(id: url) {
                 await loadImage()
             }
     }
-    
+
     private func loadImage() async {
         guard let url = url else {
             phase = .empty
             return
         }
-        
+
         // 1. Check in-memory cache
         if let cachedImage = cache.image(for: url) {
             phase = .success(Image(uiImage: cachedImage))
             return
         }
-        
+
         // 2. Set phase to empty before loading
         phase = .empty
-        
+
         do {
             let (data, response) = try await URLSession.shared.data(from: url)
-            
+
             // Validate HTTP response
             if let httpResponse = response as? HTTPURLResponse,
                !(200...299).contains(httpResponse.statusCode) {
                 throw URLError(.badServerResponse)
             }
-            
+
             guard let uiImage = UIImage(data: data) else {
                 throw URLError(.cannotDecodeContentData)
             }
-            
+
             // 3. Cache the downloaded image
             cache.insertImage(uiImage, for: url)
-            
+
             // 4. Update the state
             phase = .success(Image(uiImage: uiImage))
         } catch {
@@ -114,7 +114,7 @@ extension RemoteImage {
             }
         }
     }
-    
+
     /// Creates a remote image view that displays the image or a default system placeholder if the download is in progress or fails.
     ///
     /// - Parameter url: The URL of the image to display.

@@ -11,11 +11,11 @@ public enum AuthEndpoint: APIEndpoint {
     case login(body: Data?)
     case logout
     case refreshToken(token: String)
-    
+
     public var baseURL: URL {
-        URL(string: "https://jsonplaceholder.typicode.com")! // Mock url
+        Bundle.main.apiBaseURL
     }
-    
+
     public var path: String {
         switch self {
         case .login:
@@ -26,7 +26,7 @@ public enum AuthEndpoint: APIEndpoint {
             return "auth/refresh"
         }
     }
-    
+
     public var method: HTTPMethod {
         switch self {
         case .login, .refreshToken:
@@ -35,7 +35,7 @@ public enum AuthEndpoint: APIEndpoint {
             return .delete
         }
     }
-    
+
     public var headers: [String: String]? {
         var baseHeaders = ["Content-Type": "application/json"]
         switch self {
@@ -46,11 +46,11 @@ public enum AuthEndpoint: APIEndpoint {
         }
         return baseHeaders
     }
-    
+
     public var queryItems: [URLQueryItem]? {
         return nil
     }
-    
+
     public var body: Data? {
         switch self {
         case .login(let data):

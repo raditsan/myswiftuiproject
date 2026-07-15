@@ -18,9 +18,7 @@ public final class SettingsViewModel: ObservableObject {
     @Published public var isShowingAlert: Bool = false
 
     public var appVersionAndBuild: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        return "\(version) (Build \(build))"
+        "\(Bundle.main.appVersion) (Build \(Bundle.main.buildNumber))"
     }
 
     public init() {}

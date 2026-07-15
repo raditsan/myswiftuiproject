@@ -12,12 +12,10 @@ public protocol UpdatePostUseCase: Sendable {
 }
 
 public final class UpdatePostUseCaseImpl: UpdatePostUseCase {
-    private let repository: PostRepository
-    
-    public init(repository: PostRepository = Container.shared.postRepository.resolve()) {
-        self.repository = repository
-    }
-    
+    @Injected(\.postRepository) private var repository: PostRepository
+
+    public init() {}
+
     public func execute(id: Int, title: String, body: String) async throws -> Post {
         try await repository.updatePost(id: id, title: title, body: body)
     }

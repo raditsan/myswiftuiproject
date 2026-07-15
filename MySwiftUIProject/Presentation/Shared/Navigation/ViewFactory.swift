@@ -30,4 +30,24 @@ public final class AppViewFactory {
     public func makeSettingsView() -> some View {
         SettingsView(viewModel: SettingsViewModel())
     }
+
+    @ViewBuilder
+    public func makeScreenA() -> some View {
+        ScreenA()
+    }
+
+    @ViewBuilder
+    public func makeScreenB() -> some View {
+        ScreenB()
+    }
+
+    @ViewBuilder
+    public func makeScreenC() -> some View {
+        ScreenC()
+    }
+
+    @ViewBuilder
+    public func makeScreenD() -> some View {
+        ScreenD()
+    }
 }

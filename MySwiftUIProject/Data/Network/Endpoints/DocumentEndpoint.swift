@@ -10,11 +10,11 @@ import Foundation
 public enum DocumentEndpoint: APIEndpoint {
     case getDocuments
     case uploadDocument(filename: String, fileData: Data)
-    
+
     public var baseURL: URL {
-        URL(string: "https://jsonplaceholder.typicode.com")!
+        Bundle.main.apiBaseURL
     }
-    
+
     public var path: String {
         switch self {
         case .getDocuments:
@@ -23,7 +23,7 @@ public enum DocumentEndpoint: APIEndpoint {
             return "documents/upload"
         }
     }
-    
+
     public var method: HTTPMethod {
         switch self {
         case .getDocuments:
@@ -32,7 +32,7 @@ public enum DocumentEndpoint: APIEndpoint {
             return .post
         }
     }
-    
+
     public var headers: [String: String]? {
         switch self {
         case .uploadDocument:
@@ -41,11 +41,11 @@ public enum DocumentEndpoint: APIEndpoint {
             return ["Content-Type": "application/json"]
         }
     }
-    
+
     public var queryItems: [URLQueryItem]? {
         return nil
     }
-    
+
     public var body: Data? {
         switch self {
         case .uploadDocument(_, let data):

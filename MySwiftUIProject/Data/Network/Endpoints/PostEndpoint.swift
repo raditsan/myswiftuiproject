@@ -13,11 +13,11 @@ public enum PostEndpoint: APIEndpoint {
     case createPost(body: Data?)
     case updatePost(id: Int, body: Data?)
     case deletePost(id: Int)
-    
+
     public var baseURL: URL {
-        URL(string: "https://jsonplaceholder.typicode.com")!
+        Bundle.main.apiBaseURL
     }
-    
+
     public var path: String {
         switch self {
         case .getPosts:
@@ -32,7 +32,7 @@ public enum PostEndpoint: APIEndpoint {
             return "posts/\(id)"
         }
     }
-    
+
     public var method: HTTPMethod {
         switch self {
         case .getPosts, .getPostDetail:
@@ -45,11 +45,11 @@ public enum PostEndpoint: APIEndpoint {
             return .delete
         }
     }
-    
+
     public var headers: [String: String]? {
         ["Content-Type": "application/json; charset=UTF-8"]
     }
-    
+
     public var queryItems: [URLQueryItem]? {
         switch self {
         case .getPosts:
@@ -59,7 +59,7 @@ public enum PostEndpoint: APIEndpoint {
             return nil
         }
     }
-    
+
     public var body: Data? {
         switch self {
         case .createPost(let data), .updatePost(_, let data):

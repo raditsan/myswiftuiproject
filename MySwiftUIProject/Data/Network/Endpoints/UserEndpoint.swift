@@ -10,11 +10,11 @@ import Foundation
 public enum UserEndpoint: APIEndpoint {
     case getUserProfile(id: Int)
     case updateUserProfile(id: Int, body: Data?)
-    
+
     public var baseURL: URL {
-        URL(string: "https://jsonplaceholder.typicode.com")!
+        Bundle.main.apiBaseURL
     }
-    
+
     public var path: String {
         switch self {
         case .getUserProfile(let id):
@@ -23,7 +23,7 @@ public enum UserEndpoint: APIEndpoint {
             return "users/\(id)"
         }
     }
-    
+
     public var method: HTTPMethod {
         switch self {
         case .getUserProfile:
@@ -32,15 +32,15 @@ public enum UserEndpoint: APIEndpoint {
             return .put
         }
     }
-    
+
     public var headers: [String: String]? {
         ["Content-Type": "application/json"]
     }
-    
+
     public var queryItems: [URLQueryItem]? {
         return nil
     }
-    
+
     public var body: Data? {
         switch self {
         case .updateUserProfile(_, let data):

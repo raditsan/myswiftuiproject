@@ -13,7 +13,7 @@ public enum RepositoryError: Error, LocalizedError, Sendable {
     case deleteFailed(Error)
     case remoteError(NetworkError)
     case localError(Error)
-    
+
     public var errorDescription: String? {
         switch self {
         case .notFound:

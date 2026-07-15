@@ -11,7 +11,7 @@ public enum DomainError: Error, LocalizedError, Sendable {
     case validationFailed(String)
     case businessRuleViolated(String)
     case unexpected(Error)
-    
+
     public var errorDescription: String? {
         switch self {
         case .validationFailed(let reason):

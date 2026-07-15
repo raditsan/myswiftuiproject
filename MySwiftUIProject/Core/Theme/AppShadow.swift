@@ -10,10 +10,10 @@ import SwiftUI
 // MARK: - App Shadow Style
 
 public struct AppShadowStyle {
-    public let color:  Color
+    public let color: Color
     public let radius: CGFloat
-    public let x:      CGFloat
-    public let y:      CGFloat
+    public let x: CGFloat
+    public let y: CGFloat
 }
 
 // MARK: - AppShadowStyle Extension (dot-syntax)
@@ -43,10 +43,10 @@ extension AppShadowStyle {
 // MARK: - AppShadow (Preset Library)
 
 public enum AppShadow {
-    public static let card   = AppShadowStyle(color: AppColor.Shadow.card,   radius: 8,  x: 0, y: 4)
-    public static let medium = AppShadowStyle(color: AppColor.Shadow.medium, radius: 6,  x: 0, y: 3)
-    public static let fab    = AppShadowStyle(color: AppColor.Shadow.fab,    radius: 8,  x: 0, y: 4)
-    public static let brand  = AppShadowStyle(color: AppColor.Shadow.brand,  radius: 8,  x: 0, y: 4)
+    public static let card   = AppShadowStyle(color: AppColor.Shadow.card, radius: 8, x: 0, y: 4)
+    public static let medium = AppShadowStyle(color: AppColor.Shadow.medium, radius: 6, x: 0, y: 3)
+    public static let fab    = AppShadowStyle(color: AppColor.Shadow.fab, radius: 8, x: 0, y: 4)
+    public static let brand  = AppShadowStyle(color: AppColor.Shadow.brand, radius: 8, x: 0, y: 4)
     public static let modal  = AppShadowStyle(color: Color.black.opacity(0.12), radius: 16, x: 0, y: 8)
     public static let none   = AppShadowStyle(color: .clear, radius: 0, x: 0, y: 0)
 }

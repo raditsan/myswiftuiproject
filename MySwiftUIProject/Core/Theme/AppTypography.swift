@@ -36,17 +36,17 @@ public enum AppFont {
 
     public var font: Font {
         switch self {
-        case .largeTitle:  return .system(size: 34, weight: .bold,     design: .default)
-        case .title:       return .system(size: 28, weight: .bold,     design: .default)
+        case .largeTitle:  return .system(size: 34, weight: .bold, design: .default)
+        case .title:       return .system(size: 28, weight: .bold, design: .default)
         case .title2:      return .system(size: 22, weight: .semibold, design: .default)
         case .title3:      return .system(size: 20, weight: .semibold, design: .default)
         case .headline:    return .system(size: 17, weight: .semibold, design: .default)
-        case .body:        return .system(size: 17, weight: .regular,  design: .default)
-        case .callout:     return .system(size: 16, weight: .regular,  design: .default)
-        case .subheadline: return .system(size: 15, weight: .regular,  design: .default)
-        case .footnote:    return .system(size: 13, weight: .regular,  design: .default)
-        case .caption:     return .system(size: 12, weight: .regular,  design: .default)
-        case .caption2:    return .system(size: 11, weight: .regular,  design: .default)
+        case .body:        return .system(size: 17, weight: .regular, design: .default)
+        case .callout:     return .system(size: 16, weight: .regular, design: .default)
+        case .subheadline: return .system(size: 15, weight: .regular, design: .default)
+        case .footnote:    return .system(size: 13, weight: .regular, design: .default)
+        case .caption:     return .system(size: 12, weight: .regular, design: .default)
+        case .caption2:    return .system(size: 11, weight: .regular, design: .default)
         }
     }
 }
@@ -101,8 +101,7 @@ public extension View {
 public struct SectionHeaderStyle: ViewModifier {
     public func body(content: Content) -> some View {
         content
-            .font(AppFont.footnote.font)
-            .fontWeight(.bold)
+            .font(AppFont.footnote.font.bold())
             .foregroundColor(AppColor.brand)
             .textCase(.uppercase)
     }
@@ -114,8 +113,7 @@ public struct SectionHeaderStyle: ViewModifier {
 public struct MetaLabelStyle: ViewModifier {
     public func body(content: Content) -> some View {
         content
-            .font(AppFont.caption.font)
-            .fontWeight(.bold)
+            .font(AppFont.caption.font.bold())
             .foregroundColor(AppColor.brand)
             .textCase(.uppercase)
     }
@@ -123,5 +121,5 @@ public struct MetaLabelStyle: ViewModifier {
 
 public extension View {
     func sectionHeaderStyle() -> some View { modifier(SectionHeaderStyle()) }
-    func metaLabelStyle() -> some View     { modifier(MetaLabelStyle()) }
+    func metaLabelStyle() -> some View { modifier(MetaLabelStyle()) }
 }

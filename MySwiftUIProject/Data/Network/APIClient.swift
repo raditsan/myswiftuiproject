@@ -14,12 +14,13 @@ public protocol APIClient: Sendable {
 public final class URLSessionAPIClient: APIClient, @unchecked Sendable {
     private let session: URLSession
     private let requestBuilder: RequestBuilder
-    
+
     public init(session: URLSession = .shared, requestBuilder: RequestBuilder = DefaultRequestBuilder()) {
         self.session = session
         self.requestBuilder = requestBuilder
     }
-    
+
+    // swiftlint:disable:next cyclomatic_complexity
     public func request<T: Decodable>(_ endpoint: APIEndpoint) async throws -> T {
         let request: URLRequest
         do {
@@ -28,18 +29,19 @@ public final class URLSessionAPIClient: APIClient, @unchecked Sendable {
             AppLogger.shared.error("Failed to build request: \(error.localizedDescription)", category: .network)
             throw NetworkError.invalidURL
         }
-        
+
         logRequest(request)
-        
+
         do {
             let (data, response) = try await session.data(for: request)
-            
+
             guard let httpResponse = response as? HTTPURLResponse else {
+                // swiftlint:disable:next line_length
                 throw NetworkError.unknown(NSError(domain: "URLSessionAPIClient", code: -1, userInfo: [NSLocalizedDescriptionKey: "Invalid response metadata."]))
             }
-            
+
             logResponse(httpResponse, data: data)
-            
+
             switch httpResponse.statusCode {
             case 200...299:
                 // Handle empty response mapping safely
@@ -68,7 +70,7 @@ public final class URLSessionAPIClient: APIClient, @unchecked Sendable {
             throw NetworkError.unknown(error)
         }
     }
-    
+
     private func logRequest(_ request: URLRequest) {
         var logMsg = "--> \(request.httpMethod ?? "GET") \(request.url?.absoluteString ?? "")\n"
         if let headers = request.allHTTPHeaderFields, !headers.isEmpty {
@@ -80,7 +82,7 @@ public final class URLSessionAPIClient: APIClient, @unchecked Sendable {
         logMsg += "--> END \(request.httpMethod ?? "GET")"
         AppLogger.shared.debug(logMsg, category: .network)
     }
-    
+
     private func logResponse(_ response: HTTPURLResponse, data: Data) {
         var logMsg = "<-- \(response.statusCode) \(response.url?.absoluteString ?? "")\n"
         if let bodyString = String(data: data, encoding: .utf8) {

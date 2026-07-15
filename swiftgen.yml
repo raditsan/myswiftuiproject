@@ -1,0 +1,30 @@
+# swiftgen.yml — MySwiftUIProject iOS Project
+# SwiftGen v6.6.x
+
+# ──────────────────────────────────────────
+# Localizable Strings → L10n enum
+# ──────────────────────────────────────────
+strings:
+  inputs:
+    - MySwiftUIProject/en.lproj/Localizable.strings
+  outputs:
+    - templateName: structured-swift5
+      output: MySwiftUIProject/Generated/Strings+Generated.swift
+      params:
+        enumName: L10n
+        lookupFunction: BundleToken.localizedString
+
+# ──────────────────────────────────────────
+# XCAssets → Asset enum
+# ──────────────────────────────────────────
+xcassets:
+  inputs:
+    - MySwiftUIProject/Assets.xcassets
+  outputs:
+    - templateName: swift5
+      output: MySwiftUIProject/Generated/Assets+Generated.swift
+      params:
+        enumName: Asset
+        imageTypeName: ImageAsset
+        colorTypeName: ColorAsset
+        bundle: BundleToken.bundle

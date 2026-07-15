@@ -12,12 +12,10 @@ public protocol DeletePostUseCase: Sendable {
 }
 
 public final class DeletePostUseCaseImpl: DeletePostUseCase {
-    private let repository: PostRepository
-    
-    public init(repository: PostRepository = Container.shared.postRepository.resolve()) {
-        self.repository = repository
-    }
-    
+    @Injected(\.postRepository) private var repository: PostRepository
+
+    public init() {}
+
     public func execute(id: Int) async throws {
         try await repository.deletePost(id: id)
     }
