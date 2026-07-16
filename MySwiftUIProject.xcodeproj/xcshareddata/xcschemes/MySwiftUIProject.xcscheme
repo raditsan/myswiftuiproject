@@ -74,9 +74,6 @@
             ReferencedContainer = "container:MySwiftUIProject.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
-      <StoreKitConfigurationFileReference
-         identifier = "../../MySwiftUIProject/MySwiftUIProject.storekit">
-      </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"
