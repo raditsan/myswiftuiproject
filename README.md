@@ -290,3 +290,14 @@ This script deletes all generated files of a feature, cleans up empty directorie
 ```
 *Note: If deleting the last remaining sub-feature of a group, the script will automatically delete the parent route/destination files and clean up global routing definitions.*
 
+---
+
+### 3. Cleaning Unused Localization Keys (`remove_unused_strings.sh`)
+
+This script automatically scans all Swift files in the project to find unused localization keys in `Localizable.strings` files, prompts for confirmation, deletes them safely, and automatically triggers SwiftGen to rebuild the type-safe `L10n` references.
+
+#### Usage:
+```bash
+./remove_unused_strings.sh
+```
+
