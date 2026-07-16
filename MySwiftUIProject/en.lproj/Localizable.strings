@@ -1,62 +1,11 @@
-"app_title" = "Easy Scan Document";
-"search_prompt" = "Search document name...";
-"camera_error_title" = "Camera Error";
 "ok" = "OK";
-"camera_error_message_default" = "An unknown error occurred with the scanner camera.";
-"total_documents" = "Total Documents";
-"total_pages" = "Total Pages";
-"search_no_results_title" = "No results found";
-"search_no_results_message" = "No documents found with keyword '%@'";
-"empty_state_title" = "Scan Your First Document";
-"empty_state_message" = "Save receipts, contracts, books, or other files right in your hand.";
-"start_scan_now" = "Start Scan Now";
 "x_pages" = "%d Pages";
 "delete" = "Delete";
-"new_scan" = "New Scan";
-"today_time" = "Today, %@";
-"yesterday_time" = "Yesterday, %@";
 
-"page_x_of_y" = "Page %d of %d";
-"empty_document_message" = "This document has no pages.";
-"failed_load_image" = "Failed to load image";
-"share_pdf" = "Share PDF";
-"preparing_pdf" = "Preparing PDF...";
-"rename_document_title" = "Rename Document";
-"document_name_placeholder" = "Document Name";
-"cancel" = "Cancel";
-"save" = "Save";
-"delete_document_title" = "Delete Document";
 "delete_document_message" = "Are you sure you want to delete the document '%@'? This action cannot be undone.";
-"delete_page_title" = "Delete Page";
-"delete_page_message" = "Delete page %d from this document?";
-
-"document_scanner_title" = "Document Scanner";
-"auto_detecting_edges" = "Auto-detecting document edges...";
-"manual_mode_prompt" = "Manual Mode - Tap Shutter Button";
-"mock_template_prompt" = "Document Template Simulation:";
-"auto_capture_title" = "Auto-Capture";
-"auto_capture_desc" = "Automatically captures when edges are detected";
-
-"receipt" = "Receipt";
-"contract" = "Contract";
-"book_page" = "Book Page";
 
 "image_not_available" = "Image not available";
 "close" = "Close";
-
-"receipt_title" = "COFFEE RECEIPT - OUTLET B";
-"receipt_subtitle" = "Digital Cash Transaction Details";
-"contract_title" = "SERVICE AGREEMENT LETTER";
-"contract_subtitle" = "Confidential & Binding Legal Document";
-"book_title" = "CHAPTER II: DEVELOPMENT PROCESS";
-"book_subtitle" = "Agile Methodology and Software Design";
-"scan_date" = "Scan Date: %@";
-"page_num" = "Page: %d";
-"item" = "Item";
-"quantity" = "Qty";
-"subtotal" = "Subtotal";
-"total_payment" = "Total Payment";
-"thank_you_visit" = "Thank you for visiting!";
 
 "settings" = "Settings";
 "language" = "Language";
@@ -73,14 +22,3 @@
 "feedback" = "Send Feedback";
 "privacy_policy" = "Privacy Policy";
 "app_info" = "App Info";
-"scanner_not_supported_title" = "Scanner Not Supported";
-"scanner_not_supported_message" = "Camera scanning is not supported on this device. Please use a device that has a camera supporting document scanning.";
-
-"premium_section" = "Premium";
-"remove_ads" = "Remove Ads";
-"remove_ads_desc" = "Remove all advertisements and enjoy full screen workspace";
-"restore_purchases" = "Restore Purchases";
-"premium_active" = "Premium Active";
-"premium_active_desc" = "All ads have been removed. Thank you for your support!";
-"buy_failed" = "Purchase Failed";
-"restore_success" = "Purchases Restored Successfully";

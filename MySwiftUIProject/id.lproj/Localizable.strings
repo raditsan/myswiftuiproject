@@ -1,62 +1,11 @@
-"app_title" = "Easy Scan Document";
-"search_prompt" = "Cari nama dokumen...";
-"camera_error_title" = "Kamera Bermasalah";
 "ok" = "OK";
-"camera_error_message_default" = "Terjadi kesalahan tidak diketahui pada kamera pemindai.";
-"total_documents" = "Total Dokumen";
-"total_pages" = "Total Halaman";
-"search_no_results_title" = "Hasil tidak ditemukan";
-"search_no_results_message" = "Tidak ada dokumen dengan kata kunci '%@'";
-"empty_state_title" = "Pindai Dokumen Pertama Anda";
-"empty_state_message" = "Simpan kwitansi, surat perjanjian, buku, atau berkas lainnya langsung ke dalam genggaman Anda.";
-"start_scan_now" = "Mulai Scan Sekarang";
 "x_pages" = "%d Halaman";
 "delete" = "Hapus";
-"new_scan" = "Scan Baru";
-"today_time" = "Hari ini, %@";
-"yesterday_time" = "Kemarin, %@";
 
-"page_x_of_y" = "Halaman %d dari %d";
-"empty_document_message" = "Dokumen ini tidak memiliki halaman.";
-"failed_load_image" = "Gagal memuat gambar";
-"share_pdf" = "Bagikan PDF";
-"preparing_pdf" = "Mempersiapkan PDF...";
-"rename_document_title" = "Ubah Nama Dokumen";
-"document_name_placeholder" = "Nama Dokumen";
-"cancel" = "Batal";
-"save" = "Simpan";
-"delete_document_title" = "Hapus Dokumen";
 "delete_document_message" = "Apakah Anda yakin ingin menghapus dokumen '%@'? Tindakan ini tidak dapat dibatalkan.";
-"delete_page_title" = "Hapus Halaman";
-"delete_page_message" = "Hapus halaman ke-%d dari dokumen ini?";
-
-"document_scanner_title" = "Pemindai Dokumen";
-"auto_detecting_edges" = "Mendeteksi Tepi Dokumen secara Otomatis...";
-"manual_mode_prompt" = "Mode Manual - Ketuk Tombol Shutter";
-"mock_template_prompt" = "Simulasi Templat Dokumen:";
-"auto_capture_title" = "Auto-Capture (Bidik Otomatis)";
-"auto_capture_desc" = "Mengambil gambar otomatis saat tepi terdeteksi";
-
-"receipt" = "Struk Belanja";
-"contract" = "Surat Kontrak";
-"book_page" = "Halaman Buku";
 
 "image_not_available" = "Gambar tidak tersedia";
 "close" = "Tutup";
-
-"receipt_title" = "STRUK BELANJA KOPI - OUTLET B";
-"receipt_subtitle" = "Rincian Transaksi Digital Tunai";
-"contract_title" = "SURAT PERJANJIAN LAYANAN";
-"contract_subtitle" = "Dokumen Hukum Rahasia & Mengikat";
-"book_title" = "BAB II: PROSES PENGEMBANGAN";
-"book_subtitle" = "Metodologi Agile dan Desain Perangkat Lunak";
-"scan_date" = "Tgl Scan: %@";
-"page_num" = "Halaman ke: %d";
-"item" = "Barang";
-"quantity" = "Jumlah";
-"subtotal" = "Subtotal";
-"total_payment" = "Total Pembayaran";
-"thank_you_visit" = "Terima kasih telah berkunjung!";
 
 "settings" = "Pengaturan";
 "language" = "Bahasa";
@@ -73,14 +22,3 @@
 "feedback" = "Kirim Masukan";
 "privacy_policy" = "Kebijakan Privasi";
 "app_info" = "Informasi Aplikasi";
-"scanner_not_supported_title" = "Pemindai Tidak Didukung";
-"scanner_not_supported_message" = "Fitur pemindaian kamera tidak didukung di perangkat ini. Harap gunakan perangkat dengan kamera yang mendukung pemindaian dokumen.";
-
-"premium_section" = "Premium";
-"remove_ads" = "Hilangkan Iklan";
-"remove_ads_desc" = "Hilangkan semua iklan dan nikmati ruang kerja layar penuh";
-"restore_purchases" = "Pulihkan Pembelian";
-"premium_active" = "Premium Aktif";
-"premium_active_desc" = "Semua iklan telah dihilangkan. Terima kasih atas dukungan Anda!";
-"buy_failed" = "Pembelian Gagal";
-"restore_success" = "Pembelian Berhasil Dipulihkan";
