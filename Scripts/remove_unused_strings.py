@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-#
-#  remove_unused_strings.py
-#  MySwiftUIProject
-#
-#  Created by Antigravity on 16/07/26.
-#
 
 import os
 import sys

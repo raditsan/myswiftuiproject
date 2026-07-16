@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-#
-#  rename_project.py
-#  MySwiftUIProject
-#
-#  Created by raditsan on 15/07/26.
-#
 
 import os
 import sys
