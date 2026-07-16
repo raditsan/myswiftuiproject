@@ -301,3 +301,82 @@ This script automatically scans all Swift files in the project to find unused lo
 ./remove_unused_strings.sh
 ```
 
+---
+
+### 4. Cleaning Unused Assets (`remove_unused_assets.sh`)
+
+This script automatically scans all Swift source files to find unused image and color assets in `Assets.xcassets`. It matches SwiftGen-generated asset references, prompts for confirmation, deletes the unused folders, and regenerates the SwiftGen asset mappings.
+
+#### Usage:
+```bash
+./remove_unused_assets.sh
+```
+
+---
+
+### 5. Dependency Injection Integrity Checker (`check_di_integrity.sh`)
+
+This script validates your custom Factory Dependency Injection container. It checks for:
+- **Missing DI Registrations**: Detects any UseCase implementation class, Repository implementation class, or Mapper class that is defined in the source code but not registered in its respective `DiContainer+*.swift` file.
+- **Unused DI Factories**: Identifies registered Factory properties that are never injected via `@Injected(\.propertyName)` anywhere in the application.
+
+#### Usage:
+```bash
+./check_di_integrity.sh
+```
+
+---
+
+### 6. Automatic Test Mocks Generator (`generate_mocks.sh`)
+
+This script scans all Swift protocols defined inside `Domain/Repository/` and `Domain/UseCase/` folders, parses their functions and properties, and automatically generates robust, compiler-safe mock classes prefixed with `AutoMock` (e.g. `AutoMockPostRepository` for `PostRepository`) inside the `MySwiftUIProjectTests/Mocks/` folder.
+These mock classes include stubs for call counters (`funcNameCalledCount`), argument logging (`funcNameArgs`), returned values stubbing (`funcNameReturnValue`), and custom errors throwing (`funcNameError`).
+
+#### Usage:
+```bash
+./generate_mocks.sh
+```
+
+---
+
+### 7. Advanced iOS CLI Test Runner (`run_tests.sh`)
+
+This script automatically discovers available iOS simulator devices, selects an active or default iPhone simulator, and executes all unit tests via `xcodebuild test`. It parses build logs on-the-fly and presents a beautiful, color-coded success/failure report in your terminal.
+
+#### Usage:
+```bash
+./run_tests.sh
+```
+
+---
+
+### 8. Clean Architecture Boundary Checker (`check_architecture_rules.sh`)
+
+A lightweight architectural validator that scans source files in `Domain/`, `Presentation/`, and `Data/` folders to enforce strict Clean Architecture dependency boundaries:
+- **Domain**: Cannot import `UIKit`/`SwiftUI` or reference `Data` layer classes.
+- **Presentation**: Cannot import/reference `Data` layer implementations directly (must go through UseCase protocols).
+- **Data**: Cannot import/reference `UseCase` classes directly (must remain independent of higher layers).
+
+#### Usage:
+```bash
+./check_architecture_rules.sh
+```
+
+---
+
+### 9. API Endpoint Boilerplate Generator (`create_api_endpoint.sh`)
+
+Automatically scaffolds network boilerplate when integrating new remote REST API requests:
+1. Generates the Domain Entity placeholder.
+2. Generates the `Codable, Sendable` response DTO.
+3. Generates the Mapper class and registers it in `DiContainer+Mapper.swift`.
+4. Creates or updates the `*Endpoint.swift` APIEndpoint configuration enum with the new request case (automatically mapping HTTP method, URL path interpolations, and body parameter data bindings).
+
+#### Usage:
+```bash
+./create_api_endpoint.sh <GroupName> <EndpointName> <HTTPMethod> <APIPath>
+
+# Example:
+./create_api_endpoint.sh Product getProductDetails GET products/{id}
+```
+
