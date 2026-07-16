@@ -10,15 +10,15 @@ import Foundation
 public final class PostMapper: Sendable {
     public init() {}
 
-    public func mapToDomain(_ dto: PostDTO) -> Post {
-        Post(
+    public func mapToDomain(_ dto: PostDTO) -> PostEntity {
+        PostEntity(
             id: dto.id ?? 0,
             title: dto.title,
             body: dto.body
         )
     }
 
-    public func mapToDTO(_ entity: Post) -> PostDTO {
+    public func mapToDTO(_ entity: PostEntity) -> PostDTO {
         PostDTO(
             id: entity.id,
             title: entity.title,

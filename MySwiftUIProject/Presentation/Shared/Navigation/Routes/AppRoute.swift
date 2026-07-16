@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - Global App Route Enum
 public enum AppRoute: AppRouteType {
     case settings
-    case postDetail(Post)
+    case postDetail(PostEntity)
     case demo(PopBackDemoRoute)
     case booking(BookingRoute)
     case payment(PaymentRoute)

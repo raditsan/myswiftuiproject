@@ -10,7 +10,7 @@ import Combine
 
 @MainActor
 public final class HomeViewModel: ObservableObject {
-    @Published public var posts: [Post] = []
+    @Published public var posts: [PostEntity] = []
     @Published public var searchText: String = ""
     @Published public var isLoading = false
     @Published public var errorMessage: String?
@@ -24,7 +24,7 @@ public final class HomeViewModel: ObservableObject {
     @Injected(\.createPostUseCase) private var createPostUseCase
     @Injected(\.deletePostUseCase) private var deletePostUseCase
 
-    public var filteredPosts: [Post] {
+    public var filteredPosts: [PostEntity] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         if query.isEmpty {
             return posts

@@ -31,6 +31,7 @@ validate_suffix() {
 rm -f /tmp/naming_check_fail
 
 # Run validations based on Clean Architecture paths
+validate_suffix "${SRCROOT_DIR}/MySwiftUIProject/Domain/Entity" "Entity\.swift$" "Files in Domain/Entity must end with Entity.swift"
 validate_suffix "${SRCROOT_DIR}/MySwiftUIProject/Domain/UseCase" "UseCase\.swift$" "Files in Domain/UseCase must end with UseCase.swift"
 validate_suffix "${SRCROOT_DIR}/MySwiftUIProject/Domain/Repository" "Repository\.swift$" "Files in Domain/Repository must end with Repository.swift"
 validate_suffix "${SRCROOT_DIR}/MySwiftUIProject/Data/Repository" "RepositoryImpl\.swift$" "Files in Data/Repository must end with RepositoryImpl.swift"

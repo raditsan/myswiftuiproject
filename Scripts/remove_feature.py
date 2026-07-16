@@ -150,7 +150,7 @@ def main():
 
     # 3. Clean up Domain and Data files
     ca_files = [
-        os.path.join(src_root, "Domain", "Entity", parent_path, f"{pascal}.swift"),
+        os.path.join(src_root, "Domain", "Entity", parent_path, f"{pascal}Entity.swift"),
         os.path.join(src_root, "Domain", "Repository", parent_path, f"{pascal}Repository.swift"),
         os.path.join(src_root, "Domain", "UseCase", parent_path, f"Fetch{pascal}UseCase.swift"),
         os.path.join(src_root, "Data", "Repository", parent_path, f"{pascal}RepositoryImpl.swift"),

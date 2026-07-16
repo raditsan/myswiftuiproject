@@ -105,8 +105,9 @@ def main():
     src_root = os.path.join(workspace_root, proj_folder_name)
     
     # Determine model & entity names
-    entity_name = group_pascal
+    entity_name = f"{group_pascal}Entity"
     dto_name = f"{group_pascal}DTO"
+    mapper_name = f"{group_pascal}Mapper"
     
     print_info(f"Generating boilerplate for: {group_pascal}Endpoint.{endpoint_camel} [{method}] -> '{path_suffix}'")
 
@@ -165,11 +166,11 @@ public struct {dto_name}: Codable, Sendable {{
         print_success(f"Generated DTO model: {os.path.relpath(dto_path, workspace_root)}")
 
     # 4. Generate Mapper (if it doesn't exist)
-    mapper_path = os.path.join(src_root, "Data", "Mapper", f"{entity_name}Mapper.swift")
+    mapper_path = os.path.join(src_root, "Data", "Mapper", f"{mapper_name}.swift")
     if not os.path.exists(mapper_path):
         os.makedirs(os.path.dirname(mapper_path), exist_ok=True)
         mapper_code = f"""//
-//  {entity_name}Mapper.swift
+//  {mapper_name}.swift
 //  {proj_folder_name}
 //
 //  Created by API Generator.
@@ -177,7 +178,7 @@ public struct {dto_name}: Codable, Sendable {{
 
 import Foundation
 
-public final class {entity_name}Mapper: Sendable {{
+public final class {mapper_name}: Sendable {{
     public init() {{}}
 
     public func map(_ dto: {dto_name}) -> {entity_name} {{
@@ -195,8 +196,8 @@ public final class {entity_name}Mapper: Sendable {{
         # Register Mapper in DI Container
         di_mapper_path = os.path.join(src_root, "Core", "DI", "DiContainer+Mapper.swift")
         di_code = f"""
-    public var {group_camel}Mapper: Factory<{entity_name}Mapper> {{
-        Factory(cached: true) {{ {entity_name}Mapper() }}
+    public var {group_camel}Mapper: Factory<{mapper_name}> {{
+        Factory(cached: true) {{ {mapper_name}() }}
     }}
 """
         if append_to_file_before_last_brace(di_mapper_path, di_code):

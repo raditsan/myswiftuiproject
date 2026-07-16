@@ -25,7 +25,7 @@ final class MySwiftUIProjectTests: XCTestCase {
     func testFetchPostsUseCase() async throws {
         // Given
         let mockRepo = MockPostRepository()
-        let expectedPost = Post(id: 1, title: "Test Title", body: "Test Body")
+        let expectedPost = PostEntity(id: 1, title: "Test Title", body: "Test Body")
         mockRepo.posts = [expectedPost]
 
         Container.shared.register(PostRepository.self, mockRepo)
@@ -47,11 +47,11 @@ final class MySwiftUIProjectTests: XCTestCase {
         let useCase = CreatePostUseCaseImpl()
 
         // When
-        let savedPost = try await useCase.execute(title: "New Post Title", body: "New Post Body")
+        let savedPost = try await useCase.execute(title: "New PostEntity Title", body: "New PostEntity Body")
 
         // Then
         XCTAssertTrue(mockRepo.createPostCalled)
-        XCTAssertEqual(savedPost.title, "New Post Title")
+        XCTAssertEqual(savedPost.title, "New PostEntity Title")
     }
 
     // MARK: - Repository / Data Layer Tests
@@ -90,8 +90,8 @@ final class MySwiftUIProjectTests: XCTestCase {
         let mockCreate = MockCreatePostUseCase()
         let mockDelete = MockDeletePostUseCase()
 
-        let post1 = Post(id: 1, title: "Alpha Post", body: "Hello body")
-        let post2 = Post(id: 2, title: "Beta Post", body: "World body")
+        let post1 = PostEntity(id: 1, title: "Alpha PostEntity", body: "Hello body")
+        let post2 = PostEntity(id: 2, title: "Beta PostEntity", body: "World body")
         mockFetch.posts = [post1, post2]
 
         Container.shared.register(FetchPostsUseCase.self, mockFetch)
@@ -108,7 +108,7 @@ final class MySwiftUIProjectTests: XCTestCase {
         // Test search filter
         viewModel.searchText = "Alpha"
         XCTAssertEqual(viewModel.filteredPosts.count, 1)
-        XCTAssertEqual(viewModel.filteredPosts.first?.title, "Alpha Post")
+        XCTAssertEqual(viewModel.filteredPosts.first?.title, "Alpha PostEntity")
 
         // Test delete post trigger
         viewModel.deletePost(at: IndexSet(integer: 0))
@@ -183,22 +183,22 @@ final class MockPostRemoteDataSource: PostRemoteDataSource, @unchecked Sendable 
 }
 
 final class MockPostLocalDataSource: PostLocalDataSource, @unchecked Sendable {
-    var posts: [Post] = []
+    var posts: [PostEntity] = []
     var clearCalled = false
 
-    func getPosts() -> [Post] {
+    func getPosts() -> [PostEntity] {
         return posts
     }
 
-    func getPostDetail(id: Int) -> Post? {
+    func getPostDetail(id: Int) -> PostEntity? {
         return posts.first { $0.id == id }
     }
 
-    func savePosts(_ posts: [Post]) {
+    func savePosts(_ posts: [PostEntity]) {
         self.posts = posts
     }
 
-    func savePost(_ post: Post) {
+    func savePost(_ post: PostEntity) {
         if let index = posts.firstIndex(where: { $0.id == post.id }) {
             posts[index] = post
         } else {
@@ -217,19 +217,19 @@ final class MockPostLocalDataSource: PostLocalDataSource, @unchecked Sendable {
 }
 
 final class MockPostRepository: PostRepository, @unchecked Sendable {
-    var posts: [Post] = []
+    var posts: [PostEntity] = []
     var fetchPostsCalled = false
     var fetchPostDetailCalled = false
     var createPostCalled = false
     var updatePostCalled = false
     var deletePostCalled = false
 
-    func fetchPosts(forceRefresh: Bool) async throws -> [Post] {
+    func fetchPosts(forceRefresh: Bool) async throws -> [PostEntity] {
         fetchPostsCalled = true
         return posts
     }
 
-    func fetchPostDetail(id: Int) async throws -> Post {
+    func fetchPostDetail(id: Int) async throws -> PostEntity {
         fetchPostDetailCalled = true
         if let post = posts.first(where: { $0.id == id }) {
             return post
@@ -237,16 +237,16 @@ final class MockPostRepository: PostRepository, @unchecked Sendable {
         throw RepositoryError.notFound
     }
 
-    func createPost(title: String, body: String) async throws -> Post {
+    func createPost(title: String, body: String) async throws -> PostEntity {
         createPostCalled = true
-        let newPost = Post(id: 101, title: title, body: body)
+        let newPost = PostEntity(id: 101, title: title, body: body)
         posts.append(newPost)
         return newPost
     }
 
-    func updatePost(id: Int, title: String, body: String) async throws -> Post {
+    func updatePost(id: Int, title: String, body: String) async throws -> PostEntity {
         updatePostCalled = true
-        let updated = Post(id: id, title: title, body: body)
+        let updated = PostEntity(id: id, title: title, body: body)
         if let idx = posts.firstIndex(where: { $0.id == id }) {
             posts[idx] = updated
         }
@@ -260,15 +260,15 @@ final class MockPostRepository: PostRepository, @unchecked Sendable {
 }
 
 final class MockFetchPostsUseCase: FetchPostsUseCase {
-    var posts: [Post] = []
-    func execute(forceRefresh: Bool) async throws -> [Post] {
+    var posts: [PostEntity] = []
+    func execute(forceRefresh: Bool) async throws -> [PostEntity] {
         return posts
     }
 }
 
 final class MockCreatePostUseCase: CreatePostUseCase {
-    func execute(title: String, body: String) async throws -> Post {
-        return Post(id: 999, title: title, body: body)
+    func execute(title: String, body: String) async throws -> PostEntity {
+        return PostEntity(id: 999, title: title, body: body)
     }
 }
 

@@ -331,7 +331,7 @@ public enum {dest_enum_name}Destination: FeatureDestination {{
     # Write domain and data if full
     if is_full:
         entity_content = f"""//
-//  {pascal}.swift
+//  {pascal}Entity.swift
 //  MySwiftUIProject
 //
 //  Created by Feature Generator on {os.popen('date "+%d/%m/%y"').read().strip()}.
@@ -339,7 +339,7 @@ public enum {dest_enum_name}Destination: FeatureDestination {{
 
 import Foundation
 
-public struct {pascal}: Codable, Sendable, Identifiable, Hashable {{
+public struct {pascal}Entity: Codable, Sendable, Identifiable, Hashable {{
     public let id: Int
     public let title: String
     public let description: String
@@ -361,7 +361,7 @@ public struct {pascal}: Codable, Sendable, Identifiable, Hashable {{
 import Foundation
 
 public protocol {pascal}Repository: Sendable {{
-    func fetch{pascal}Data() async throws -> [{pascal}]
+    func fetch{pascal}Data() async throws -> [{pascal}Entity]
 }}
 """
         usecase_content = f"""//
@@ -374,7 +374,7 @@ public protocol {pascal}Repository: Sendable {{
 import Foundation
 
 public protocol Fetch{pascal}UseCase: Sendable {{
-    func execute() async throws -> [{pascal}]
+    func execute() async throws -> [{pascal}Entity]
 }}
 
 public final class Fetch{pascal}UseCaseImpl: Fetch{pascal}UseCase {{
@@ -382,7 +382,7 @@ public final class Fetch{pascal}UseCaseImpl: Fetch{pascal}UseCase {{
 
     public init() {{}}
 
-    public func execute() async throws -> [{pascal}] {{
+    public func execute() async throws -> [{pascal}Entity] {{
         try await repository.fetch{pascal}Data()
     }}
 }}
@@ -401,11 +401,11 @@ public actor {pascal}RepositoryImpl: {pascal}Repository {{
 
     public init() {{}}
 
-    public func fetch{pascal}Data() async throws -> [{pascal}] {{
+    public func fetch{pascal}Data() async throws -> [{pascal}Entity] {{
         // Mock data to ensure immediate compile success
         return [
-            {pascal}(id: 1, title: "Item 1", description: "Auto-generated Item 1 description"),
-            {pascal}(id: 2, title: "Item 2", description: "Auto-generated Item 2 description")
+            {pascal}Entity(id: 1, title: "Item 1", description: "Auto-generated Item 1 description"),
+            {pascal}Entity(id: 2, title: "Item 2", description: "Auto-generated Item 2 description")
         ]
     }}
 }}
@@ -422,8 +422,8 @@ import Foundation
 public final class {pascal}Mapper: Sendable {{
     public init() {{}}
 
-    public func mapToDomain(title: String, description: String) -> {pascal} {{
-        {pascal}(
+    public func mapToDomain(title: String, description: String) -> {pascal}Entity {{
+        {pascal}Entity(
             id: Int.random(in: 1...1000),
             title: title,
             description: description
@@ -432,7 +432,7 @@ public final class {pascal}Mapper: Sendable {{
 }}
 """
         files_to_write.extend([
-            (os.path.join(src_root, "Domain", "Entity", parent_path, f"{pascal}.swift"), entity_content),
+            (os.path.join(src_root, "Domain", "Entity", parent_path, f"{pascal}Entity.swift"), entity_content),
             (os.path.join(src_root, "Domain", "Repository", parent_path, f"{pascal}Repository.swift"), repo_protocol_content),
             (os.path.join(src_root, "Domain", "UseCase", parent_path, f"Fetch{pascal}UseCase.swift"), usecase_content),
             (os.path.join(src_root, "Data", "Repository", parent_path, f"{pascal}RepositoryImpl.swift"), repo_impl_content),

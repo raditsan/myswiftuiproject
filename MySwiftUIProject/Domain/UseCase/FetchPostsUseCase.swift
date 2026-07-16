@@ -8,7 +8,7 @@
 import Foundation
 
 public protocol FetchPostsUseCase: Sendable {
-    func execute(forceRefresh: Bool) async throws -> [Post]
+    func execute(forceRefresh: Bool) async throws -> [PostEntity]
 }
 
 public final class FetchPostsUseCaseImpl: FetchPostsUseCase {
@@ -16,7 +16,7 @@ public final class FetchPostsUseCaseImpl: FetchPostsUseCase {
 
     public init() {}
 
-    public func execute(forceRefresh: Bool) async throws -> [Post] {
+    public func execute(forceRefresh: Bool) async throws -> [PostEntity] {
         try await repository.fetchPosts(forceRefresh: forceRefresh)
     }
 }

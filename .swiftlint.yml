@@ -167,3 +167,10 @@ custom_rules:
     regex: '\b\w*UseCase\b'
     severity: error
     included: "MySwiftUIProject/Data/"
+
+  domain_entity_suffix:
+    name: "Domain Entity Suffix"
+    message: "Types declared in Domain/Entity must end with Entity."
+    regex: '(struct|class|enum)\s+(?!(\w+Entity))\w+'
+    severity: error
+    included: "MySwiftUIProject/Domain/Entity/"

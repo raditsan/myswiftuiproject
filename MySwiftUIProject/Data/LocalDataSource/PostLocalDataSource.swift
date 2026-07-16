@@ -8,39 +8,39 @@
 import Foundation
 
 public protocol PostLocalDataSource: Sendable {
-    func getPosts() -> [Post]
-    func getPostDetail(id: Int) -> Post?
-    func savePosts(_ posts: [Post])
-    func savePost(_ post: Post)
+    func getPosts() -> [PostEntity]
+    func getPostDetail(id: Int) -> PostEntity?
+    func savePosts(_ posts: [PostEntity])
+    func savePost(_ post: PostEntity)
     func deletePost(id: Int)
     func clearCache()
 }
 
 public final class InMemoryPostLocalDataSource: PostLocalDataSource, @unchecked Sendable {
-    private var cachedPosts: [Post] = []
+    private var cachedPosts: [PostEntity] = []
     private let lock = NSRecursiveLock()
 
     public init() {}
 
-    public func getPosts() -> [Post] {
+    public func getPosts() -> [PostEntity] {
         lock.lock()
         defer { lock.unlock() }
         return cachedPosts
     }
 
-    public func getPostDetail(id: Int) -> Post? {
+    public func getPostDetail(id: Int) -> PostEntity? {
         lock.lock()
         defer { lock.unlock() }
         return cachedPosts.first { $0.id == id }
     }
 
-    public func savePosts(_ posts: [Post]) {
+    public func savePosts(_ posts: [PostEntity]) {
         lock.lock()
         defer { lock.unlock() }
         self.cachedPosts = posts
     }
 
-    public func savePost(_ post: Post) {
+    public func savePost(_ post: PostEntity) {
         lock.lock()
         defer { lock.unlock() }
         if let index = cachedPosts.firstIndex(where: { $0.id == post.id }) {

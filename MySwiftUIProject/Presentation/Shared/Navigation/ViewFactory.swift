@@ -22,7 +22,7 @@ public final class AppViewFactory {
     }
 
     @ViewBuilder
-    public func makePostDetailView(post: Post) -> some View {
+    public func makePostDetailView(post: PostEntity) -> some View {
         PostDetailView(viewModel: PostDetailViewModel(post: post))
     }
 

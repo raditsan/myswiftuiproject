@@ -16,7 +16,7 @@ public actor PostRepositoryImpl: PostRepository {
 
     public init() {}
 
-    public func fetchPosts(forceRefresh: Bool) async throws -> [Post] {
+    public func fetchPosts(forceRefresh: Bool) async throws -> [PostEntity] {
         let shouldFetch = forceRefresh || !hasLoadedInitialPosts || localDataSource.getPosts().isEmpty
 
         if shouldFetch {
@@ -38,7 +38,7 @@ public actor PostRepositoryImpl: PostRepository {
         return localDataSource.getPosts()
     }
 
-    public func fetchPostDetail(id: Int) async throws -> Post {
+    public func fetchPostDetail(id: Int) async throws -> PostEntity {
         if let cached = localDataSource.getPostDetail(id: id) {
             return cached
         }
@@ -55,7 +55,7 @@ public actor PostRepositoryImpl: PostRepository {
         }
     }
 
-    public func createPost(title: String, body: String) async throws -> Post {
+    public func createPost(title: String, body: String) async throws -> PostEntity {
         let requestDTO = PostDTO(id: nil, title: title, body: body, userId: 1)
 
         do {
@@ -65,7 +65,7 @@ public actor PostRepositoryImpl: PostRepository {
             // Mock a unique ID if JSONPlaceholder returns a generic/duplicate ID like 101
             let nextId = (localDataSource.getPosts().map { $0.id }.max() ?? 100) + 1
 
-            let postWithUniqueId = Post(id: nextId, title: createdPost.title, body: createdPost.body)
+            let postWithUniqueId = PostEntity(id: nextId, title: createdPost.title, body: createdPost.body)
             localDataSource.savePost(postWithUniqueId)
 
             AppLogger.shared.info("Created post successfully. Cache size: \(localDataSource.getPosts().count)", category: .general)
@@ -77,7 +77,7 @@ public actor PostRepositoryImpl: PostRepository {
         }
     }
 
-    public func updatePost(id: Int, title: String, body: String) async throws -> Post {
+    public func updatePost(id: Int, title: String, body: String) async throws -> PostEntity {
         let requestDTO = PostDTO(id: id, title: title, body: body, userId: 1)
 
         var updatedTitle = title
@@ -98,7 +98,7 @@ public actor PostRepositoryImpl: PostRepository {
             AppLogger.shared.error("Remote PUT call failed: \(error.localizedDescription). Proceeding with local updates.", category: .network)
         }
 
-        let updatedPost = Post(id: id, title: updatedTitle, body: updatedBody)
+        let updatedPost = PostEntity(id: id, title: updatedTitle, body: updatedBody)
         localDataSource.savePost(updatedPost)
 
         AppLogger.shared.info("Updated post \(id) successfully.", category: .general)

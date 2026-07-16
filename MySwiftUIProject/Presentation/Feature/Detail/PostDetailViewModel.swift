@@ -10,7 +10,7 @@ import Combine
 
 @MainActor
 public final class PostDetailViewModel: ObservableObject {
-    @Published public var post: Post
+    @Published public var post: PostEntity
     @Published public var titleInput: String = ""
     @Published public var bodyInput: String = ""
     @Published public var isLoading = false
@@ -20,7 +20,7 @@ public final class PostDetailViewModel: ObservableObject {
     @Injected(\.updatePostUseCase) private var updatePostUseCase
     @Injected(\.deletePostUseCase) private var deletePostUseCase
 
-    public init(post: Post) {
+    public init(post: PostEntity) {
         self.post = post
         self.titleInput = post.title
         self.bodyInput = post.body

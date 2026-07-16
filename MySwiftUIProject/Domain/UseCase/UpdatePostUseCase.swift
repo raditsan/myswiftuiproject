@@ -8,7 +8,7 @@
 import Foundation
 
 public protocol UpdatePostUseCase: Sendable {
-    func execute(id: Int, title: String, body: String) async throws -> Post
+    func execute(id: Int, title: String, body: String) async throws -> PostEntity
 }
 
 public final class UpdatePostUseCaseImpl: UpdatePostUseCase {
@@ -16,7 +16,7 @@ public final class UpdatePostUseCaseImpl: UpdatePostUseCase {
 
     public init() {}
 
-    public func execute(id: Int, title: String, body: String) async throws -> Post {
+    public func execute(id: Int, title: String, body: String) async throws -> PostEntity {
         try await repository.updatePost(id: id, title: title, body: body)
     }
 }
