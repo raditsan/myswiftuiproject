@@ -7,16 +7,16 @@
 
 set -e
 
-SWIFTLINT="${SRCROOT}/../../opt/homebrew/bin/swiftlint"
-if ! command -v swiftlint &>/dev/null; then
-  SWIFTLINT=$(which swiftlint 2>/dev/null || echo "")
-fi
-
-if [ -z "$SWIFTLINT" ] || [ ! -f "$SWIFTLINT" ]; then
+SWIFTLINT=""
+if command -v swiftlint &>/dev/null; then
+  SWIFTLINT="swiftlint"
+elif [ -x "/opt/homebrew/bin/swiftlint" ]; then
   SWIFTLINT="/opt/homebrew/bin/swiftlint"
+elif [ -x "/usr/local/bin/swiftlint" ]; then
+  SWIFTLINT="/usr/local/bin/swiftlint"
 fi
 
-if [ ! -x "$SWIFTLINT" ]; then
+if [ -z "$SWIFTLINT" ]; then
   echo "warning: [SwiftLint] SwiftLint not found. Install via: brew install swiftlint"
   exit 0
 fi

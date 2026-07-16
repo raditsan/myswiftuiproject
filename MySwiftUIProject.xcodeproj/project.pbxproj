@@ -265,6 +265,7 @@
 /* Begin PBXShellScriptBuildPhase section */
 		645B44FF2FD7BC050082295D /* SwiftGen */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
@@ -283,6 +284,7 @@
 		};
 		645B45002FD7BC050082295D /* SwiftLint */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
@@ -301,6 +303,7 @@
 		};
 		645B45012FD7BC050082295D /* Check Naming */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);

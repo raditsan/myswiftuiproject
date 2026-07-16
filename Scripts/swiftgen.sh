@@ -8,12 +8,16 @@
 
 set -e
 
-SWIFTGEN="/opt/homebrew/bin/swiftgen"
-if ! command -v swiftgen &>/dev/null; then
-  SWIFTGEN=$(which swiftgen 2>/dev/null || echo "")
+SWIFTGEN=""
+if command -v swiftgen &>/dev/null; then
+  SWIFTGEN="swiftgen"
+elif [ -x "/opt/homebrew/bin/swiftgen" ]; then
+  SWIFTGEN="/opt/homebrew/bin/swiftgen"
+elif [ -x "/usr/local/bin/swiftgen" ]; then
+  SWIFTGEN="/usr/local/bin/swiftgen"
 fi
 
-if [ -z "$SWIFTGEN" ] || [ ! -x "$SWIFTGEN" ]; then
+if [ -z "$SWIFTGEN" ]; then
   echo "warning: [SwiftGen] SwiftGen not found. Install via: brew install swiftgen"
   exit 0
 fi
