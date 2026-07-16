@@ -380,3 +380,18 @@ Automatically scaffolds network boilerplate when integrating new remote REST API
 ./create_api_endpoint.sh Product getProductDetails GET products/{id}
 ```
 
+---
+
+### 10. UseCase Boilerplate Generator (`create_usecase.sh`)
+
+Automatically generates a new UseCase (protocol + implementation) for a specific feature, complete with automatic Dependency Injection container registration.
+It guesses the Repository dependency mapping based on your feature group name and injects it via `@Injected` parameter annotation.
+
+#### Usage:
+```bash
+./create_usecase.sh <FeatureName> <UseCaseName>
+
+# Example:
+./create_usecase.sh Post GetPopularPosts
+```
+
