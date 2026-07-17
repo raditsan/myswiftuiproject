@@ -6,6 +6,9 @@
 //
 
 import SwiftUI
+#if DEBUG
+import DebugSwift
+#endif
 
 @MainActor
 struct MySwiftUIProjectApp: App {
@@ -14,7 +17,16 @@ struct MySwiftUIProjectApp: App {
     @AppStorage("app_language") var appLanguage: String = "en"
     @AppStorage("app_theme") var appTheme: String = "system"
 
+    #if DEBUG
+    private let debugSwift = DebugSwift()
+    #endif
+
     init() {
+        #if DEBUG
+        debugSwift.setup()
+        debugSwift.show()
+        #endif
+
         AppLogger.shared.info("Application starting up...", category: .general)
 
         // 1. Build the ViewFactory (knows how to create Views + ViewModels)

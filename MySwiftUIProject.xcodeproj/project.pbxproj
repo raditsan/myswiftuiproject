@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		64586EFB3009D8370069B31C /* DebugSwift in Frameworks */ = {isa = PBXBuildFile; productRef = BDBCD87DD21B5C9445A7C224 /* DebugSwift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		645B44BF2FD7BC070082295C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -67,6 +71,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				64586EFB3009D8370069B31C /* DebugSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -140,6 +145,7 @@
 			);
 			name = MySwiftUIProject;
 			packageProductDependencies = (
+				BDBCD87DD21B5C9445A7C224 /* DebugSwift */,
 			);
 			productName = MySwiftUIProject;
 			productReference = 645B44B12FD7BC050082295C /* MySwiftUIProject.app */;
@@ -162,8 +168,6 @@
 				645B44C12FD7BC070082295C /* MySwiftUIProjectTests */,
 			);
 			name = MySwiftUIProjectTests;
-			packageProductDependencies = (
-			);
 			productName = MySwiftUIProjectTests;
 			productReference = 645B44BE2FD7BC070082295C /* MySwiftUIProjectTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -185,8 +189,6 @@
 				645B44CB2FD7BC070082295C /* MySwiftUIProjectUITests */,
 			);
 			name = MySwiftUIProjectUITests;
-			packageProductDependencies = (
-			);
 			productName = MySwiftUIProjectUITests;
 			productReference = 645B44C82FD7BC070082295C /* MySwiftUIProjectUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -225,6 +227,7 @@
 			mainGroup = 645B44A82FD7BC040082295C;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				FDADF2D8D5DC927158C9276E /* XCRemoteSwiftPackageReference "DebugSwift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 645B44B22FD7BC050082295C /* Products */;
@@ -661,6 +664,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		FDADF2D8D5DC927158C9276E /* XCRemoteSwiftPackageReference "DebugSwift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/DebugSwift/DebugSwift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BDBCD87DD21B5C9445A7C224 /* DebugSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FDADF2D8D5DC927158C9276E /* XCRemoteSwiftPackageReference "DebugSwift" */;
+			productName = DebugSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 645B44A92FD7BC050082295C /* Project object */;
 }

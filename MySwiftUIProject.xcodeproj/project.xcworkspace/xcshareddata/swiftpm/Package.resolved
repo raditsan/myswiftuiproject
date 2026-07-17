@@ -1,0 +1,15 @@
+{
+  "originHash" : "73fd119785e0af87cbb05b076024ed3d2b9bb2b6a587270989507113092fee03",
+  "pins" : [
+    {
+      "identity" : "debugswift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/DebugSwift/DebugSwift.git",
+      "state" : {
+        "revision" : "a61ed10addb0d453a0b78798dff45bf02e74f17e",
+        "version" : "1.16.0"
+      }
+    }
+  ],
+  "version" : 3
+}
