@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-#
-#  check_architecture_rules.py
-#  MySwiftUIProject
-#
-#  Created by Antigravity on 16/07/26.
-#
 
 import os
 import sys

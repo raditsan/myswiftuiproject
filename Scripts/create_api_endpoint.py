@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-#
-#  create_api_endpoint.py
-#  MySwiftUIProject
-#
-#  Created by Antigravity on 16/07/26.
-#
 
 import os
 import sys
