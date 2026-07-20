@@ -47,6 +47,11 @@ struct MySwiftUIProjectApp: App {
                 .environmentObject(router)
                 .environment(\.locale, Locale(identifier: appLanguage))
                 .preferredColorScheme(ThemeManager.shared.preferredColorScheme)
+                .onShake {
+                    #if DEBUG
+                    debugSwift.toggle()
+                    #endif
+                }
         }
     }
 }
