@@ -158,6 +158,10 @@ extension Container {
             }
         }
     }
+
+    public var analyticsService: Factory<AnalyticsServiceProtocol> {
+        Factory(cached: true) { AnalyticsService.shared }
+    }
 }
 
 // MARK: - Data Source Registrations

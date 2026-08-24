@@ -21,6 +21,8 @@ public final class AppRouter: ObservableObject {
     @AppStorage("app_language") var appLanguage: String = "en"
     @AppStorage("app_theme") var appTheme: String = "system"
 
+    @Injected(\.analyticsService) private var analyticsService
+
     public init() {
         self.navigationController = UINavigationController()
     }
@@ -50,6 +52,7 @@ public final class AppRouter: ObservableObject {
 
     /// Sets the root view from any route conforming to AppRouteType.
     public func setRootView<R: AppRouteType>(to route: R) {
+        analyticsService.trackScreenView(name: String(describing: route.destination))
         let view = route.makeView()
         let hosting = RouteHostingController(rootView: addEnvironment(to: view), routeDestination: route.destination)
         navigationController.setViewControllers([hosting], animated: false)
@@ -57,6 +60,7 @@ public final class AppRouter: ObservableObject {
 
     /// Sets the root view from a global AppRoute (e.g. router.setRootView(to: .home)).
     public func setRootView(to route: AppRoute) {
+        analyticsService.trackScreenView(name: String(describing: route.destination))
         let view = route.makeView()
         let hosting = RouteHostingController(rootView: addEnvironment(to: view), routeDestination: route.destination)
         navigationController.setViewControllers([hosting], animated: false)
@@ -92,6 +96,9 @@ public final class AppRouter: ObservableObject {
     /// Pushes any concrete View onto the navigation stack, wrapping it in a RouteHostingController.
     /// Injects shared environment variables automatically.
     private func push<V: View>(_ view: V, destination: AppRouteDestination? = nil, animated: Bool = true) {
+        if let dest = destination {
+            analyticsService.trackScreenView(name: String(describing: dest))
+        }
         let hosting = RouteHostingController(rootView: addEnvironment(to: view), routeDestination: destination)
         navigationController.pushViewController(hosting, animated: animated)
     }

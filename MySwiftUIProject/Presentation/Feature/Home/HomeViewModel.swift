@@ -25,6 +25,7 @@ public final class HomeViewModel: ObservableObject {
     @Injected(\.createPostUseCase) private var createPostUseCase
     @Injected(\.deletePostUseCase) private var deletePostUseCase
     @Injected(\.router) private var router
+    @Injected(\.analyticsService) private var analyticsService
 
     public var filteredPosts: [PostEntity] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -38,6 +39,7 @@ public final class HomeViewModel: ObservableObject {
     public init() {}
 
     public func loadPosts(forceRefresh: Bool = false) async {
+        analyticsService.track(event: AnalyticsEvent(name: "fetch_posts_requested", parameters: ["force_refresh": String(forceRefresh)]))
         state = .loading
         isLoading = true
         errorMessage = nil
