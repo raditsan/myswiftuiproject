@@ -20,8 +20,8 @@ public final class AppRouter: ObservableObject {
     @AppStorage("app_language") var appLanguage: String = "en"
     @AppStorage("app_theme") var appTheme: String = "system"
 
-    public init(navigationController: UINavigationController = UINavigationController()) {
-        self.navigationController = navigationController
+    public init() {
+        self.navigationController = UINavigationController()
     }
 
     public var preferredColorScheme: ColorScheme? {

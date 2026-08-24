@@ -29,8 +29,8 @@ struct MySwiftUIProjectApp: App {
 
         AppLogger.shared.info("Application starting up...", category: .general)
 
-        // 1. Build the Router (handles navigation mechanics)
-        let router = AppRouter()
+        // 1. Build the Router from DI container (handles navigation mechanics)
+        let router = Container.shared.router()
         self._router = StateObject(wrappedValue: router)
 
         // 2. Set the initial root screen to splash

@@ -94,6 +94,11 @@ public struct Factory<T>: Sendable {
     public func resolve() -> T {
         Container.shared.resolve(self)
     }
+
+    /// Enables call syntax directly on Factory instances (e.g. Container.shared.router()).
+    public func callAsFunction() -> T {
+        resolve()
+    }
 }
 
 /// A property wrapper that resolves a dependency from the shared container.
@@ -140,6 +145,14 @@ extension Container {
 
     public var imageCache: Factory<ImageCache> {
         Factory(cached: true) { InMemoryImageCache() }
+    }
+
+    public var router: Factory<AppRouter> {
+        Factory(cached: true) {
+            MainActor.assumeIsolated {
+                AppRouter()
+            }
+        }
     }
 }
 
