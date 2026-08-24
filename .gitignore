@@ -8,5 +8,6 @@ DerivedData/
 
 /build.log
 /.derivedData/
-/*.log
-**/Generated/
+# Keep Generated directory structure tracked, but ignore generated contents
+**/Generated/*
+!**/Generated/.gitkeep

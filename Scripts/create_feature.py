@@ -146,12 +146,10 @@ def main():
 import SwiftUI
 
 public struct {pascal}View: View {{
-    @ObservedObject var viewModel: {pascal}ViewModel
+    @StateObject private var viewModel = {pascal}ViewModel()
     @EnvironmentObject var router: AppRouter
 
-    public init(viewModel: {pascal}ViewModel) {{
-        self.viewModel = viewModel
-    }}
+    public init() {{}}
 
     public var body: some View {{
         VStack(spacing: 20) {{
@@ -195,7 +193,7 @@ public struct {pascal}View: View {{
 public struct {pascal}View_Previews: PreviewProvider {{
     public static var previews: some View {{
         NavigationView {{
-            {pascal}View(viewModel: {pascal}ViewModel())
+            {pascal}View()
                 .environmentObject(AppRouter())
         }}
     }}
@@ -303,7 +301,7 @@ public enum {route_enum_name}Route: AppRouteType {{
     public func makeView() -> some View {{
         switch self {{
         case .{route_case_name}:
-            {pascal}View(viewModel: {pascal}ViewModel())
+            {pascal}View()
         }}
     }}
 }}
@@ -479,7 +477,7 @@ public final class {pascal}Mapper: Sendable {{
         update_file(
             parent_route_path,
             rf'public func makeView\(\)\s*->\s*some\s+View\s*\{{\s*switch\s+self\s*\{{',
-            f'public func makeView() -> some View {{\n        switch self {{\n        case .{camel}:\n            {pascal}View(viewModel: {pascal}ViewModel())',
+            f'public func makeView() -> some View {{\n        switch self {{\n        case .{camel}:\n            {pascal}View()',
             f"Append {camel} to parent makeView mapper"
         )
 

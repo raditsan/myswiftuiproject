@@ -53,7 +53,7 @@ public enum AppRoute: AppRouteType {
         case .home:
             HomeView()
         case .settings:
-            SettingsView(viewModel: SettingsViewModel())
+            SettingsView()
         case .postDetail(let post):
             PostDetailView(viewModel: PostDetailViewModel(post: post))
         case .demo(let subRoute):

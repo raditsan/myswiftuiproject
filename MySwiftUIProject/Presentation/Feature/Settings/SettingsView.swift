@@ -8,12 +8,10 @@
 import SwiftUI
 
 public struct SettingsView: View {
-    @ObservedObject var viewModel: SettingsViewModel
+    @StateObject private var viewModel = SettingsViewModel()
     @EnvironmentObject var router: AppRouter
 
-    public init(viewModel: SettingsViewModel) {
-        self.viewModel = viewModel
-    }
+    public init() {}
 
     public var body: some View {
         List {
@@ -246,7 +244,7 @@ public struct SettingsView: View {
 public struct SettingsView_Previews: PreviewProvider {
     public static var previews: some View {
         NavigationView {
-            SettingsView(viewModel: SettingsViewModel())
+            SettingsView()
                 .environmentObject(AppRouter())
         }
     }
