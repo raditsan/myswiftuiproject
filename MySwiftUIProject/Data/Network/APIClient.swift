@@ -20,7 +20,6 @@ public final class URLSessionAPIClient: APIClient, @unchecked Sendable {
         self.requestBuilder = requestBuilder
     }
 
-    // swiftlint:disable:next cyclomatic_complexity
     public func request<T: Decodable>(_ endpoint: APIEndpoint) async throws -> T {
         let request: URLRequest
         do {
@@ -30,6 +29,27 @@ public final class URLSessionAPIClient: APIClient, @unchecked Sendable {
             throw NetworkError.invalidURL
         }
 
+        var attempts = 0
+        let maxRetries = 2
+
+        while true {
+            attempts += 1
+            do {
+                return try await executeSingleRequest(request)
+            } catch {
+                let shouldRetry = isRetryable(error: error) && attempts <= maxRetries
+                if shouldRetry {
+                    let delay = UInt64(pow(2.0, Double(attempts - 1)) * 500_000_000)
+                    AppLogger.shared.info("Retrying request (\(attempts)/\(maxRetries)) after error: \(error.localizedDescription)", category: .network)
+                    try? await Task.sleep(nanoseconds: delay)
+                    continue
+                }
+                throw error
+            }
+        }
+    }
+
+    private func executeSingleRequest<T: Decodable>(_ request: URLRequest) async throws -> T {
         logRequest(request)
 
         do {
@@ -69,6 +89,19 @@ public final class URLSessionAPIClient: APIClient, @unchecked Sendable {
             }
             throw NetworkError.unknown(error)
         }
+    }
+
+    private func isRetryable(error: Error) -> Bool {
+        if let networkError = error as? NetworkError {
+            switch networkError {
+            case .serverError(let status):
+                return status == 503 || status == 429 || status == 504
+            default:
+                return false
+            }
+        }
+        let nsError = error as NSError
+        return nsError.domain == NSURLErrorDomain && (nsError.code == NSURLErrorTimedOut || nsError.code == NSURLErrorCannotConnectToHost)
     }
 
     private func logRequest(_ request: URLRequest) {

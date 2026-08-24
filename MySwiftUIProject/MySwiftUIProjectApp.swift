@@ -39,16 +39,22 @@ struct MySwiftUIProjectApp: App {
 
     var body: some Scene {
         WindowGroup {
-            NavigationControllerContainer(navigationController: router.navigationController)
-                .ignoresSafeArea()
-                .environmentObject(router)
-                .environment(\.locale, Locale(identifier: appLanguage))
-                .preferredColorScheme(ThemeManager.shared.preferredColorScheme)
-                .onShake {
-                    #if DEBUG
-                    debugSwift.toggle()
-                    #endif
-                }
+            AppContainerView {
+                NavigationControllerContainer(navigationController: router.navigationController)
+                    .ignoresSafeArea()
+            }
+            .environmentObject(router)
+            .environmentObject(router.alertCoordinator)
+            .environment(\.locale, Locale(identifier: appLanguage))
+            .preferredColorScheme(ThemeManager.shared.preferredColorScheme)
+            .onOpenURL { url in
+                router.handle(url: url)
+            }
+            .onShake {
+                #if DEBUG
+                debugSwift.toggle()
+                #endif
+            }
         }
     }
 }

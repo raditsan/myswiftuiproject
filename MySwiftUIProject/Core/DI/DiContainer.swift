@@ -147,6 +147,10 @@ extension Container {
         Factory(cached: true) { InMemoryImageCache() }
     }
 
+    public var networkMonitor: Factory<NetworkMonitorProtocol> {
+        Factory(cached: true) { NetworkMonitor.shared }
+    }
+
     public var router: Factory<AppRouter> {
         Factory(cached: true) {
             MainActor.assumeIsolated {

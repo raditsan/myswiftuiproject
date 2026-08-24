@@ -16,6 +16,7 @@ import Combine
 @MainActor
 public final class AppRouter: ObservableObject {
     public let navigationController: UINavigationController
+    public let alertCoordinator = AlertCoordinator()
 
     @AppStorage("app_language") var appLanguage: String = "en"
     @AppStorage("app_theme") var appTheme: String = "system"
@@ -30,6 +31,14 @@ public final class AppRouter: ObservableObject {
         case "dark":  return .dark
         default:      return nil
         }
+    }
+
+    public func showToast(_ toast: ToastMessage) {
+        alertCoordinator.showToast(toast)
+    }
+
+    public func showToast(title: String, message: String? = nil, style: ToastMessage.ToastStyle = .info) {
+        alertCoordinator.showToast(ToastMessage(title: title, message: message, style: style))
     }
 
     // MARK: - Root
@@ -51,6 +60,17 @@ public final class AppRouter: ObservableObject {
         let view = route.makeView()
         let hosting = RouteHostingController(rootView: addEnvironment(to: view), routeDestination: route.destination)
         navigationController.setViewControllers([hosting], animated: false)
+    }
+
+    // MARK: - Deep Link Engine
+
+    /// Handles an incoming deep link URL and navigates to the resolved route.
+    public func handle(url: URL) {
+        let deepLinkHandler = DeepLinkHandler()
+        if let targetRoute = deepLinkHandler.parse(url: url) {
+            AppLogger.shared.info("Handling deep link URL: \(url.absoluteString)", category: .general)
+            navigate(to: targetRoute)
+        }
     }
 
     // MARK: - Navigation Engine
@@ -123,6 +143,7 @@ public final class AppRouter: ObservableObject {
     private func addEnvironment<V: View>(to content: V) -> some View {
         content
             .environmentObject(self)
+            .environmentObject(alertCoordinator)
             .environment(\.locale, Locale(identifier: appLanguage))
             .preferredColorScheme(preferredColorScheme)
     }

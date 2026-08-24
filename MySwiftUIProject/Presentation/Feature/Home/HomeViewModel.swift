@@ -10,6 +10,7 @@ import Combine
 
 @MainActor
 public final class HomeViewModel: ObservableObject {
+    @Published public var state: ViewState<[PostEntity]> = .idle
     @Published public var posts: [PostEntity] = []
     @Published public var searchText: String = ""
     @Published public var isLoading = false
@@ -23,6 +24,7 @@ public final class HomeViewModel: ObservableObject {
     @Injected(\.fetchPostsUseCase) private var fetchPostsUseCase
     @Injected(\.createPostUseCase) private var createPostUseCase
     @Injected(\.deletePostUseCase) private var deletePostUseCase
+    @Injected(\.router) private var router
 
     public var filteredPosts: [PostEntity] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -36,16 +38,21 @@ public final class HomeViewModel: ObservableObject {
     public init() {}
 
     public func loadPosts(forceRefresh: Bool = false) async {
+        state = .loading
         isLoading = true
         errorMessage = nil
 
         do {
             let fetched = try await fetchPostsUseCase.execute(forceRefresh: forceRefresh)
             self.posts = fetched
+            self.state = fetched.isEmpty ? .empty : .success(fetched)
             AppLogger.shared.info("Loaded \(fetched.count) API posts successfully.", category: .network)
+            router.showToast(.init(title: "successfully"))
         } catch {
             self.errorMessage = error.localizedDescription
+            self.state = .error(error.localizedDescription)
             AppLogger.shared.error("Failed to load API posts: \(error.localizedDescription)", category: .network)
+            router.showToast(.init(title: "failed"))
         }
 
         isLoading = false
