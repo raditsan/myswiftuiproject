@@ -33,8 +33,8 @@ struct MySwiftUIProjectApp: App {
         let router = AppRouter()
         self._router = StateObject(wrappedValue: router)
 
-        // 2. Set the root screen
-        router.setRootView(to: .home)
+        // 2. Set the initial root screen to splash
+        router.setRootView(to: .splash)
     }
 
     var body: some Scene {

@@ -13,6 +13,7 @@ import UIKit
 /// Used for clean pop back matching without associated values.
 
 public enum AppRouteDestination: Hashable, Sendable {
+    case splash
     case home
     case settings
     case postDetail

@@ -9,6 +9,7 @@ import SwiftUI
 
 // MARK: - Global App Route Enum
 public enum AppRoute: AppRouteType {
+    case splash
     case home
     case settings
     case postDetail(PostEntity)
@@ -21,6 +22,8 @@ public enum AppRoute: AppRouteType {
 
     public var destination: AppRouteDestination {
         switch self {
+        case .splash:
+            return .splash
         case .home:
             return .home
         case .settings:
@@ -45,6 +48,8 @@ public enum AppRoute: AppRouteType {
     @MainActor @ViewBuilder
     public func makeView() -> some View {
         switch self {
+        case .splash:
+            SplashView()
         case .home:
             HomeView()
         case .settings:
