@@ -247,7 +247,7 @@ public struct SettingsView_Previews: PreviewProvider {
     public static var previews: some View {
         NavigationView {
             SettingsView(viewModel: SettingsViewModel())
-                .environmentObject(AppRouter(viewFactory: AppViewFactory()))
+                .environmentObject(AppRouter())
         }
     }
 }

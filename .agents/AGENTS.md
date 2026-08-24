@@ -146,7 +146,7 @@ We follow a decentralized, type-safe navigation system based on modular routes:
       }
       
       @MainActor @ViewBuilder
-      public func makeView(factory: AppViewFactory) -> some View {
+      public func makeView() -> some View {
           switch self {
           case .screen1: BookingScreen1()
           case .screen2: BookingScreen2()

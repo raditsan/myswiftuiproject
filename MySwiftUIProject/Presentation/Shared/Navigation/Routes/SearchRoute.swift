@@ -29,7 +29,7 @@ public enum SearchRoute: AppRouteType {
     }
 
     @MainActor @ViewBuilder
-    public func makeView(factory: AppViewFactory) -> some View {
+    public func makeView() -> some View {
         switch self {
         case .screen1:
             SearchScreen1()

@@ -196,7 +196,7 @@ public struct {pascal}View_Previews: PreviewProvider {{
     public static var previews: some View {{
         NavigationView {{
             {pascal}View(viewModel: {pascal}ViewModel())
-                .environmentObject(AppRouter(viewFactory: AppViewFactory()))
+                .environmentObject(AppRouter())
         }}
     }}
 }}
@@ -300,10 +300,10 @@ public enum {route_enum_name}Route: AppRouteType {{
     }}
 
     @MainActor @ViewBuilder
-    public func makeView(factory: AppViewFactory) -> some View {{
+    public func makeView() -> some View {{
         switch self {{
         case .{route_case_name}:
-            factory.make{pascal}View()
+            {pascal}View(viewModel: {pascal}ViewModel())
         }}
     }}
 }}
@@ -478,8 +478,8 @@ public final class {pascal}Mapper: Sendable {{
         
         update_file(
             parent_route_path,
-            rf'public func makeView\(factory:\s*AppViewFactory\)\s*->\s*some\s+View\s*\{{\s*switch\s+self\s*\{{',
-            f'public func makeView(factory: AppViewFactory) -> some View {{\n        switch self {{\n        case .{camel}:\n            factory.make{pascal}View()',
+            rf'public func makeView\(\)\s*->\s*some\s+View\s*\{{\s*switch\s+self\s*\{{',
+            f'public func makeView() -> some View {{\n        switch self {{\n        case .{camel}:\n            {pascal}View(viewModel: {pascal}ViewModel())',
             f"Append {camel} to parent makeView mapper"
         )
 
@@ -510,19 +510,10 @@ public final class {pascal}Mapper: Sendable {{
         )
         update_file(
             route_path,
-            r'case \.support\(let subRoute\):\n\s*subRoute\.makeView\(factory: factory\)',
-            f'case .support(let subRoute):\n            subRoute.makeView(factory: factory)\n        case .{global_reg_camel}(let subRoute):\n            subRoute.makeView(factory: factory)',
+            r'case \.support\(let subRoute\):\n\s*subRoute\.makeView\(\)',
+            f'case .support(let subRoute):\n            subRoute.makeView()\n        case .{global_reg_camel}(let subRoute):\n            subRoute.makeView()',
             "Route View builder mapping"
         )
-
-    # 4.3. ViewFactory.swift
-    factory_path = os.path.join(src_root, "Presentation", "Shared", "Navigation", "ViewFactory.swift")
-    update_file(
-        factory_path,
-        r'(@ViewBuilder\s+public\s+func\s+makeScreenD\(\)\s*->\s*some\s+View\s*\{\s*ScreenD\(\)\s*\})',
-        r'\1\n\n    @ViewBuilder\n    public func make' + pascal + r'View() -> some View {\n        ' + pascal + r'View(viewModel: ' + pascal + r'ViewModel())\n    }',
-        "ViewFactory builder method"
-    )
 
     # 4.4. DI Containers (If full)
     if is_full:

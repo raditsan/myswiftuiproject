@@ -207,7 +207,7 @@ def main():
         )
         remove_from_file(
             parent_route_path,
-            rf'^\s*case \.{camel}:\s*(?:\n\s*)?factory\.make{pascal}View\(\)\n?',
+            rf'^\s*case \.{camel}:\s*(?:\n\s*)?{pascal}View\(viewModel:\s*{pascal}ViewModel\(\)\)\n?',
             "case builder from makeView mapper"
         )
         
@@ -255,7 +255,7 @@ def main():
         )
         remove_from_file(
             route_path,
-            rf'^\s*case \.{target_camel}\(let subRoute\):\s*subRoute\.makeView\(factory: factory\)\n?',
+            rf'^\s*case \.{target_camel}\(let subRoute\):\s*subRoute\.makeView\(\)\n?',
             "global route view builder"
         )
         
@@ -270,14 +270,6 @@ def main():
                         print_success(f"Deleted: {os.path.relpath(fp, workspace_root)}")
                     except Exception as e:
                         print_error(f"Failed to delete {fp}: {str(e)}")
-
-    # 6. Remove ViewFactory builder method
-    factory_path = os.path.join(src_root, "Presentation", "Shared", "Navigation", "ViewFactory.swift")
-    remove_from_file(
-        factory_path,
-        r'^\s*@ViewBuilder\s+public\s+func\s+make' + pascal + r'View\(\)\s*->\s*some\s+View\s*\{\s*' + pascal + r'View\(viewModel:\s*' + pascal + r'ViewModel\(\)\)\s*\}\n?',
-        "ViewFactory builder method"
-    )
 
     # 7. Remove DI Resolving registrations
     di_usecase_path = os.path.join(src_root, "Core", "DI", "DiContainer+UseCase.swift")

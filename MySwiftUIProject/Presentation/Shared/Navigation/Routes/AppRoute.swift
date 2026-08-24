@@ -9,6 +9,7 @@ import SwiftUI
 
 // MARK: - Global App Route Enum
 public enum AppRoute: AppRouteType {
+    case home
     case settings
     case postDetail(PostEntity)
     case demo(PopBackDemoRoute)
@@ -20,6 +21,8 @@ public enum AppRoute: AppRouteType {
 
     public var destination: AppRouteDestination {
         switch self {
+        case .home:
+            return .home
         case .settings:
             return .settings
         case .postDetail:
@@ -40,24 +43,26 @@ public enum AppRoute: AppRouteType {
     }
 
     @MainActor @ViewBuilder
-    public func makeView(factory: AppViewFactory) -> some View {
+    public func makeView() -> some View {
         switch self {
+        case .home:
+            HomeView()
         case .settings:
-            factory.makeSettingsView()
+            SettingsView(viewModel: SettingsViewModel())
         case .postDetail(let post):
-            factory.makePostDetailView(post: post)
+            PostDetailView(viewModel: PostDetailViewModel(post: post))
         case .demo(let subRoute):
-            subRoute.makeView(factory: factory)
+            subRoute.makeView()
         case .booking(let subRoute):
-            subRoute.makeView(factory: factory)
+            subRoute.makeView()
         case .payment(let subRoute):
-            subRoute.makeView(factory: factory)
+            subRoute.makeView()
         case .profile(let subRoute):
-            subRoute.makeView(factory: factory)
+            subRoute.makeView()
         case .search(let subRoute):
-            subRoute.makeView(factory: factory)
+            subRoute.makeView()
         case .support(let subRoute):
-            subRoute.makeView(factory: factory)
+            subRoute.makeView()
         }
     }
 }

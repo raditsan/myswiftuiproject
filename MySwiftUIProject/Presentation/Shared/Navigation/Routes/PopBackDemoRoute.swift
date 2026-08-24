@@ -28,16 +28,16 @@ public enum PopBackDemoRoute: AppRouteType {
     }
 
     @MainActor @ViewBuilder
-    public func makeView(factory: AppViewFactory) -> some View {
+    public func makeView() -> some View {
         switch self {
         case .screenA:
-            factory.makeScreenA()
+            ScreenA()
         case .screenB:
-            factory.makeScreenB()
+            ScreenB()
         case .screenC:
-            factory.makeScreenC()
+            ScreenC()
         case .screenD:
-            factory.makeScreenD()
+            ScreenD()
         }
     }
 }

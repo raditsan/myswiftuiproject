@@ -13,6 +13,7 @@ import UIKit
 /// Used for clean pop back matching without associated values.
 
 public enum AppRouteDestination: Hashable, Sendable {
+    case home
     case settings
     case postDetail
     case demo(PopBackDemoDestination)
@@ -36,7 +37,7 @@ public protocol RouteIdentifiable {
 public protocol AppRouteType: Hashable {
     associatedtype RouteView: View
     var destination: AppRouteDestination { get }
-    @MainActor @ViewBuilder func makeView(factory: AppViewFactory) -> RouteView
+    @MainActor @ViewBuilder func makeView() -> RouteView
 }
 
 public final class RouteHostingController<Content: View>: UIHostingController<Content>, RouteIdentifiable {

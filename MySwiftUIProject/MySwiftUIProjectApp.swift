@@ -29,15 +29,12 @@ struct MySwiftUIProjectApp: App {
 
         AppLogger.shared.info("Application starting up...", category: .general)
 
-        // 1. Build the ViewFactory (knows how to create Views + ViewModels)
-        let factory = AppViewFactory()
-
-        // 2. Build the Router with the factory injected (knows only navigation mechanics)
-        let router = AppRouter(viewFactory: factory)
+        // 1. Build the Router (handles navigation mechanics)
+        let router = AppRouter()
         self._router = StateObject(wrappedValue: router)
 
-        // 3. Set the root screen via factory — no manual ViewModel creation here
-        router.setRootView(factory.makeHomeView())
+        // 2. Set the root screen
+        router.setRootView(to: .home)
     }
 
     var body: some Scene {

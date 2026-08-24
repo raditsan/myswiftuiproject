@@ -12,18 +12,16 @@ import Combine
 // MARK: - AppRouter
 
 /// Responsible ONLY for navigation mechanics (push, pop, present, dismiss).
-/// View construction and route mapping are delegated to feature-specific extensions and `AppViewFactory`.
+/// View construction and route mapping are encapsulated within each route.
 @MainActor
 public final class AppRouter: ObservableObject {
     public let navigationController: UINavigationController
-    public let viewFactory: AppViewFactory
 
     @AppStorage("app_language") var appLanguage: String = "en"
     @AppStorage("app_theme") var appTheme: String = "system"
 
-    public init(viewFactory: AppViewFactory) {
-        self.navigationController = UINavigationController()
-        self.viewFactory = viewFactory
+    public init(navigationController: UINavigationController = UINavigationController()) {
+        self.navigationController = navigationController
     }
 
     public var preferredColorScheme: ColorScheme? {
@@ -41,19 +39,33 @@ public final class AppRouter: ObservableObject {
         navigationController.setViewControllers([hosting], animated: false)
     }
 
+    /// Sets the root view from any route conforming to AppRouteType.
+    public func setRootView<R: AppRouteType>(to route: R) {
+        let view = route.makeView()
+        let hosting = RouteHostingController(rootView: addEnvironment(to: view), routeDestination: route.destination)
+        navigationController.setViewControllers([hosting], animated: false)
+    }
+
+    /// Sets the root view from a global AppRoute (e.g. router.setRootView(to: .home)).
+    public func setRootView(to route: AppRoute) {
+        let view = route.makeView()
+        let hosting = RouteHostingController(rootView: addEnvironment(to: view), routeDestination: route.destination)
+        navigationController.setViewControllers([hosting], animated: false)
+    }
+
     // MARK: - Navigation Engine
 
     /// Navigates to any route conforming to AppRouteType.
     /// Resolves the view and destination target dynamically.
     public func navigate<R: AppRouteType>(to route: R) {
-        let view = route.makeView(factory: viewFactory)
+        let view = route.makeView()
         push(view, destination: route.destination)
     }
 
     /// Navigates to a global AppRoute destination.
     /// Supports implicit enum type inference at call sites (e.g. router.navigate(to: .settings)).
     public func navigate(to route: AppRoute) {
-        let view = route.makeView(factory: viewFactory)
+        let view = route.makeView()
         push(view, destination: route.destination)
     }
 
