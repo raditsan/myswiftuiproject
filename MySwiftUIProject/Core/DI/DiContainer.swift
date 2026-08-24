@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 
 /// A lightweight, thread-safe dependency injection container that mirrors Factory.
 public final class Container: Sendable {
@@ -106,6 +107,24 @@ public struct Injected<T> {
 
     public var wrappedValue: T {
         Container.shared[keyPath: keyPath].resolve()
+    }
+}
+
+/// A property wrapper that resolves a dependency from the shared container and observes it.
+@propertyWrapper
+public struct InjectedObject<T>: DynamicProperty where T: ObservableObject {
+    @ObservedObject private var object: T
+    
+    public init(_ keyPath: KeyPath<Container, Factory<T>>) {
+        self._object = ObservedObject(wrappedValue: Container.shared[keyPath: keyPath].resolve())
+    }
+    
+    public var wrappedValue: T {
+        object
+    }
+    
+    public var projectedValue: ObservedObject<T>.Wrapper {
+        $object
     }
 }
 
