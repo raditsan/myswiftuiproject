@@ -1,6 +1,6 @@
 # MySwiftUIProject iOS Project 🏡
 
-MySwiftUIProject is a modular iOS application built with SwiftUI, adhering to strict **Clean Architecture + MVVM-R** (Model-View-ViewModel-Router) principles, custom type-safe dependency injection, and decentralized type-safe routing.
+MySwiftUIProject is an enterprise-ready, modular iOS application built with SwiftUI, adhering to strict **Clean Architecture + MVVM-R** (Model-View-ViewModel-Router) principles, custom type-safe dependency injection, decentralized type-safe routing, dynamic localization, and decoupled analytics.
 
 ---
 
@@ -12,30 +12,33 @@ MySwiftUIProjectIos/
 │   ├── Configs/              # Build configs (.xcconfig)
 │   ├── Core/                 # Shared foundation modules
 │   │   ├── DI/               # Lightweight Dependency Injection (Factory pattern)
-│   │   ├── Extensions/       # Swift/SwiftUI extension utilities
-│   │   ├── Logging/          # AppLogger wrapper (os.Logger + console logging)
-│   │   ├── Theme/            # App design system tokens (Color, typography, space)
-│   │   └── Utilities/        # BundleToken, LocalizationHelpers, ImageCache
+│   │   ├── Extensions/       # Swift/SwiftUI extension utilities (Color, View, etc.)
+│   │   ├── Logging/          # Logging utilities
+│   │   ├── Theme/            # App design system tokens (Color, typography, space, radius, shadow)
+│   │   └── Utilities/        # ViewState, NetworkMonitor, Analytics, BundleToken, AppLogger
 │   ├── Data/                 # Data Layer
 │   │   ├── DTO/              # API Data Transfer Objects (Codable models)
 │   │   ├── LocalDataSource/  # Database, Cache, or InMemory cache data sources
 │   │   ├── Mapper/           # DTO <-> Domain entity translation
-│   │   ├── Network/          # APIClient, Endpoint definitions, RequestBuilder
+│   │   ├── Network/          # APIClient (with Exponential Backoff Retry), Endpoints, RequestBuilder
 │   │   └── Repository/       # Repository implementations (PostRepositoryImpl, etc.)
 │   ├── Domain/               # Domain Layer (Pure Swift, No SwiftUI/UIKit dependencies)
-│   │   ├── Entity/           # Business data structures (Post, etc.)
+│   │   ├── Entity/           # Business data structures (PostEntity, etc.)
+│   │   ├── Error/            # Domain & Repository business errors
 │   │   ├── Repository/       # Repository protocols (interfaces)
 │   │   └── UseCase/          # Application business logic (Interactors)
 │   ├── Presentation/         # Presentation Layer (SwiftUI)
-│   │   ├── Feature/          # App features grouped by module (Home, Settings, Detail)
+│   │   ├── Feature/          # App features grouped by module (Home, Settings, Detail, Splash, etc.)
 │   │   │   └── View/ViewModel files
-│   │   └── Shared/           # Shared views, AppRouter, ViewFactory
+│   │   └── Shared/           # Shared views, Navigation (Routes, Destinations, AppRouter), Components
+│   │       ├── Components/   # Reusable UI widgets (AppContainerView, RemoteImage, ToastOverlayView, etc.)
+│   │       └── Navigation/   # AppRouter, DeepLinkHandler, AlertCoordinator, Routes, Destinations
 │   ├── Generated/            # SwiftGen-generated files (DO NOT EDIT MANUALLY)
 │   │   ├── Strings+Generated.swift
 │   │   └── Assets+Generated.swift
 │   ├── en.lproj/ & id.lproj/ # Localization string catalogs
 │   └── MySwiftUIProjectApp.swift      # Entry point
-└── Scripts/                  # SwiftLint & SwiftGen Build Phase bash scripts
+└── Scripts/                  # SwiftLint, SwiftGen, and Feature automation scripts
 ```
 
 ---
@@ -43,14 +46,28 @@ MySwiftUIProjectIos/
 ## 🏛️ Clean Architecture + MVVM-R
 
 We follow a strict unidirectional dependency rule:
-- **Presentation Layer** talks to **Domain (Use Cases)**.
-- **Domain Layer** defines business logic and **Repository Protocols**.
+- **Presentation Layer** talks to **Domain (Use Cases)** and **AppRouter**.
+- **Domain Layer** defines business logic and **Repository Protocols** (Pure Swift, no UI imports).
 - **Data Layer** implements **Repository Protocols** and talks to external APIs or local caches.
 
 ### 🔑 Key Guidelines:
 1. **No SwiftUI/UIKit in Domain**: Keep Domain pure Swift.
-2. **ViewModel Injection**: Instantiated using the Router's `ViewFactory`.
+2. **View & ViewModel Lifecycle**:
+   - Views instantiate their ViewModels inline via `@StateObject` and provide a parameterless `init()`:
+     ```swift
+     public struct FeatureView: View {
+         @StateObject private var viewModel = FeatureViewModel()
+         @EnvironmentObject var router: AppRouter
+
+         public init() {}
+     }
+     ```
+   - ViewModels resolve dependencies exclusively via `@Injected(\.key)` property wrappers.
 3. **Mappers**: Always map DTOs to Domain Entities inside the Data layer. Do not leak DTOs to Domain/Presentation.
+4. **UI State Pattern**: Use the standard generic `ViewState<T: Equatable>` enum (`.idle`, `.loading`, `.success(T)`, `.empty`, `.error(String)`):
+   ```swift
+   @Published public var state: ViewState<[PostEntity]> = .idle
+   ```
 
 ---
 
@@ -59,14 +76,18 @@ We follow a strict unidirectional dependency rule:
 We use a custom, lightweight DI container mirroring the *Factory* library.
 
 - **Registration** is split into separate extensions in `MySwiftUIProject/Core/DI/`:
-  - `DiContainer.swift` – Core/Network & Data Sources
+  - `DiContainer.swift` – Core/Network, Router, Analytics, & Data Sources
   - `DiContainer+Mapper.swift` – Mappers
   - `DiContainer+Repository.swift` – Repositories
   - `DiContainer+UseCase.swift` – Use Cases
-- **Usage & Resolution**: Dependencies must be resolved **only** via `@Injected(\.key)` property wrapper. **DO NOT** pass dependencies (UseCases, Repositories) into initializer/constructor default parameters using `Container.shared`. Initializers of ViewModels and UseCases should remain parameterless where possible.
+- **Usage & Resolution**: Dependencies must be resolved **only** via `@Injected(\.key)` or `@InjectedObject(\.key)` property wrappers:
   ```swift
   @Injected(\.fetchPostsUseCase) private var fetchPostsUseCase
+  @Injected(\.router) private var router
+  @Injected(\.analyticsService) private var analyticsService
   ```
+- **Syntax Support**: You can also resolve dependencies directly via call syntax: `Container.shared.router()`.
+- **IMPORTANT**: **DO NOT** pass dependencies (UseCases, Repositories) into initializer default parameters using `Container.shared`. Initializers of ViewModels and UseCases should remain parameterless where possible.
 
 ---
 
@@ -78,13 +99,13 @@ We follow a decentralized, type-safe navigation system based on modular routes:
 1. **Core Navigation Engine**: `AppRouter` is a lightweight wrapper around `UINavigationController` handling push/present/pop transitions.
 2. **Declaration over Imperative**: Routes per feature are isolated into separate files and declared declaratively by adopting `AppRouteType`.
 3. **File Structure Organization**:
-   - Routes are declared in the folder: `MySwiftUIProject/Presentation/Shared/Navigation/Routes/` (one route per file).
-   - Destinations (parameterless) for pop back targets are declared in the folder: `MySwiftUIProject/Presentation/Shared/Navigation/Destinations/` (one destination per file).
+   - Routes: `MySwiftUIProject/Presentation/Shared/Navigation/Routes/` (one route per file).
+   - Destinations: `MySwiftUIProject/Presentation/Shared/Navigation/Destinations/` (one destination per file).
 
 ### 🛠️ Usage & Implementation:
 
 - **Defining a Route**:
-  Create a route enum that adopts `AppRouteType` (which is automatically `Hashable`). This route is responsible for mapping its destination (`destination`) and instantiating its own view (`makeView`):
+  Create a route enum adopting `AppRouteType` (which is automatically `Hashable`). This route maps its destination (`destination`) and instantiates its own view (`makeView()`):
   ```swift
   public enum BookingRoute: AppRouteType {
       case screen1, screen2
@@ -103,15 +124,15 @@ We follow a decentralized, type-safe navigation system based on modular routes:
       @MainActor @ViewBuilder
       public func makeView() -> some View {
           switch self {
-          case .screen1: BookingScreen1()
-          case .screen2: BookingScreen2()
+          case .screen1: BookingScreen1View()
+          case .screen2: BookingScreen2View()
           }
       }
   }
   ```
 
 - **Defining a Destination**:
-  Create a custom destination enum that adopts `String` and `FeatureDestination` (composition of `CaseIterable, Sendable, Hashable`):
+  Create a custom destination enum adopting `String` and `FeatureDestination` (composition of `CaseIterable, Sendable, Hashable`):
   ```swift
   public enum BookingDestination: String, FeatureDestination {
       case screen1, screen2
@@ -121,7 +142,7 @@ We follow a decentralized, type-safe navigation system based on modular routes:
 
 - **Invoking Navigation**:
   ```swift
-  // Push to a global route (using implicit type inference)
+  // Push to a global route
   router.navigate(to: .settings)
   
   // Push to a modular feature route
@@ -132,6 +153,32 @@ We follow a decentralized, type-safe navigation system based on modular routes:
   
   // Pop directly back to a specific screen in the stack (pop back)
   router.popToRoute(.booking(.screen1))
+  
+  // Deep Link Handling
+  router.handle(url: url)
+  ```
+
+---
+
+## 🔔 Global Toasts & App Container
+
+- **Root Overlay**: Wrapped globally via `AppContainerView` around the root navigation controller.
+- **Triggering Toasts**:
+  ```swift
+  router.showToast(title: "Success", message: "Item updated successfully", style: .success)
+  ```
+- **Custom Durations & Styles**: Supports `.info`, `.success`, `.warning`, and `.error` with customizable presentation durations and interactive dismiss gestures.
+
+---
+
+## 📊 Analytics & Logger Abstraction
+
+- **Decoupled Architecture**: Event tracking is fully abstracted via `AnalyticsServiceProtocol` & `AnalyticsEvent`, keeping Presentation and Domain layers 100% independent of specific 3rd-party SDKs (Firebase, Mixpanel, Amplitude).
+- **Composite Providers**: `AnalyticsService` broadcasts events to multiple registered providers simultaneously (e.g. `ConsoleAnalyticsProvider` for debug, production provider stubs for release).
+- **Automatic Screen View Tracking**: `AppRouter` automatically records screen view events upon every navigation transition.
+- **Event Tracking Usage**:
+  ```swift
+  analyticsService.track(event: AnalyticsEvent(name: "item_purchased", parameters: ["item_id": "123"]))
   ```
 
 ---
@@ -148,7 +195,7 @@ We follow a decentralized, type-safe navigation system based on modular routes:
   ```swift
   Text(L10n.xPages(5)) // String format with %d
   ```
-- **In-App Dynamic Language Switching**: Resolves automatically. The `BundleToken.swift` intercepts all lookups and queries `UserDefaults.standard.string(forKey: "app_language")` dynamically.
+- **In-App Dynamic Language Switching**: Resolves automatically. `BundleToken.swift` intercepts all lookups and queries `UserDefaults.standard.string(forKey: "app_language")` dynamically.
 
 ---
 
@@ -156,7 +203,7 @@ We follow a decentralized, type-safe navigation system based on modular routes:
 
 ### 1. SwiftLint & Clean Architecture Enforcements (Xcode Build Phase)
 SwiftLint configuration is located inside `.swiftlint.yml`.
-Custom rules strictly enforce arsitektur boundaries at compile-time (memicu compiler build error jika dilanggar):
+Custom rules strictly enforce architecture boundaries at compile-time:
 - `no_data_layer_in_presentation`: Presentation layer cannot access Data layer classes.
 - `no_repository_in_presentation`: Presentation layer must only access Use Cases, never Repositories directly.
 - `no_data_layer_in_domain`: Domain layer must not access Data layer classes.
@@ -204,6 +251,11 @@ pre-commit run --all-files
 ### Unit & UI Tests
 To run unit and UI tests on a concrete iOS Simulator:
 ```bash
+# Automated Test Runner
+./run_tests.sh
+```
+
+```bash
 # Verify available simulators
 xcrun simctl list devices
 
@@ -243,7 +295,6 @@ The script will automatically:
 4. Replace the main `PRODUCT_BUNDLE_IDENTIFIER` and automatically append `.Tests`/`.UITests` suffixes for test schemes.
 5. Clean temporary Xcode cache files.
 
-
 ---
 
 ## 🛠️ Automated Feature Management
@@ -252,7 +303,7 @@ We provide custom automation scripts to easily create or delete features followi
 
 ### 1. Generating a Feature (`create_feature.sh`)
 
-This script generates all boilerplate files and automatically registers them in the central router, view factory, and dependency injection container.
+This script generates all boilerplate files and automatically registers them in the central router and dependency injection container.
 
 #### Run Interactively:
 ```bash
@@ -274,13 +325,12 @@ To organize sub-features inside parent directories (e.g. `BookingDetailReceipt` 
 ```bash
 ./create_feature.sh BookingDetail/BookingDetailReceipt full
 ```
-*Note: If the parent route (`BookingDetailRoute`) already exists, the script will automatically append the sub-route case to the parent route files instead of creating separate route files.*
 
 ---
 
 ### 2. Deleting a Feature (`remove_feature.sh`)
 
-This script deletes all generated files of a feature, cleans up empty directories, and completely reverts registrations in router, factory, and DI files.
+This script deletes all generated files of a feature, cleans up empty directories, and completely reverts registrations in router and DI files.
 
 #### Usage:
 ```bash
@@ -288,7 +338,6 @@ This script deletes all generated files of a feature, cleans up empty directorie
 # Or for sub-features:
 ./remove_feature.sh BookingDetail/BookingDetailReceipt
 ```
-*Note: If deleting the last remaining sub-feature of a group, the script will automatically delete the parent route/destination files and clean up global routing definitions.*
 
 ---
 
@@ -296,7 +345,6 @@ This script deletes all generated files of a feature, cleans up empty directorie
 
 This script automatically scans all Swift files in the project to find unused localization keys in `Localizable.strings` files, prompts for confirmation, deletes them safely, and automatically triggers SwiftGen to rebuild the type-safe `L10n` references.
 
-#### Usage:
 ```bash
 ./remove_unused_strings.sh
 ```
@@ -307,7 +355,6 @@ This script automatically scans all Swift files in the project to find unused lo
 
 This script automatically scans all Swift source files to find unused image and color assets in `Assets.xcassets`. It matches SwiftGen-generated asset references, prompts for confirmation, deletes the unused folders, and regenerates the SwiftGen asset mappings.
 
-#### Usage:
 ```bash
 ./remove_unused_assets.sh
 ```
@@ -317,10 +364,9 @@ This script automatically scans all Swift source files to find unused image and 
 ### 5. Dependency Injection Integrity Checker (`check_di_integrity.sh`)
 
 This script validates your custom Factory Dependency Injection container. It checks for:
-- **Missing DI Registrations**: Detects any UseCase implementation class, Repository implementation class, or Mapper class that is defined in the source code but not registered in its respective `DiContainer+*.swift` file.
+- **Missing DI Registrations**: Detects any UseCase implementation class, Repository implementation class, or Mapper class defined in source code but not registered in its respective `DiContainer+*.swift` file.
 - **Unused DI Factories**: Identifies registered Factory properties that are never injected via `@Injected(\.propertyName)` anywhere in the application.
 
-#### Usage:
 ```bash
 ./check_di_integrity.sh
 ```
@@ -330,49 +376,34 @@ This script validates your custom Factory Dependency Injection container. It che
 ### 6. Automatic Test Mocks Generator (`generate_mocks.sh`)
 
 This script scans all Swift protocols defined inside `Domain/Repository/` and `Domain/UseCase/` folders, parses their functions and properties, and automatically generates robust, compiler-safe mock classes prefixed with `AutoMock` (e.g. `AutoMockPostRepository` for `PostRepository`) inside the `MySwiftUIProjectTests/Mocks/` folder.
-These mock classes include stubs for call counters (`funcNameCalledCount`), argument logging (`funcNameArgs`), returned values stubbing (`funcNameReturnValue`), and custom errors throwing (`funcNameError`).
 
-#### Usage:
 ```bash
 ./generate_mocks.sh
 ```
 
 ---
 
-### 7. Advanced iOS CLI Test Runner (`run_tests.sh`)
-
-This script automatically discovers available iOS simulator devices, selects an active or default iPhone simulator, and executes all unit tests via `xcodebuild test`. It parses build logs on-the-fly and presents a beautiful, color-coded success/failure report in your terminal.
-
-#### Usage:
-```bash
-./run_tests.sh
-```
-
----
-
-### 8. Clean Architecture Boundary Checker (`check_architecture_rules.sh`)
+### 7. Clean Architecture Boundary Checker (`check_architecture_rules.sh`)
 
 A lightweight architectural validator that scans source files in `Domain/`, `Presentation/`, and `Data/` folders to enforce strict Clean Architecture dependency boundaries:
 - **Domain**: Cannot import `UIKit`/`SwiftUI` or reference `Data` layer classes.
 - **Presentation**: Cannot import/reference `Data` layer implementations directly (must go through UseCase protocols).
 - **Data**: Cannot import/reference `UseCase` classes directly (must remain independent of higher layers).
 
-#### Usage:
 ```bash
 ./check_architecture_rules.sh
 ```
 
 ---
 
-### 9. API Endpoint Boilerplate Generator (`create_api_endpoint.sh`)
+### 8. API Endpoint Boilerplate Generator (`create_api_endpoint.sh`)
 
 Automatically scaffolds network boilerplate when integrating new remote REST API requests:
 1. Generates the Domain Entity placeholder.
 2. Generates the `Codable, Sendable` response DTO.
 3. Generates the Mapper class and registers it in `DiContainer+Mapper.swift`.
-4. Creates or updates the `*Endpoint.swift` APIEndpoint configuration enum with the new request case (automatically mapping HTTP method, URL path interpolations, and body parameter data bindings).
+4. Creates or updates the `*Endpoint.swift` APIEndpoint configuration enum with the new request case.
 
-#### Usage:
 ```bash
 ./create_api_endpoint.sh <GroupName> <EndpointName> <HTTPMethod> <APIPath>
 
@@ -382,16 +413,13 @@ Automatically scaffolds network boilerplate when integrating new remote REST API
 
 ---
 
-### 10. UseCase Boilerplate Generator (`create_usecase.sh`)
+### 9. UseCase Boilerplate Generator (`create_usecase.sh`)
 
 Automatically generates a new UseCase (protocol + implementation) for a specific feature, complete with automatic Dependency Injection container registration.
-It guesses the Repository dependency mapping based on your feature group name and injects it via `@Injected` parameter annotation.
 
-#### Usage:
 ```bash
 ./create_usecase.sh <FeatureName> <UseCaseName>
 
 # Example:
 ./create_usecase.sh Post GetPopularPosts
 ```
-
