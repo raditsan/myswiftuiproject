@@ -1,12 +1,12 @@
-# Claude Code Project Rules - MySwiftUIProject iOS App
+# Claude Project Rules - MySwiftUIProject iOS App
 
 You are working on the **MySwiftUIProject** Swift/SwiftUI codebase. Adhere to these instructions:
 
 ## Project Stack & Tools
-- **UI Framework**: SwiftUI
-- **Language Version**: Swift 5/6 (iOS 15.0+ deployment target)
-- **Code Linter**: SwiftLint (rules inside `.swiftlint.yml`)
-- **Code Generator**: SwiftGen (config in `swiftgen.yml` -> generates `MySwiftUIProject/Generated/Strings+Generated.swift` & `Assets+Generated.swift`)
+- **UI Framework**: SwiftUI (iOS 15.0+ deployment target)
+- **Language Version**: Swift 5 / 6 (Concurrency safe)
+- **Code Linter**: SwiftLint (`.swiftlint.yml`)
+- **Code Generator**: SwiftGen (`swiftgen.yml` -> generates `MySwiftUIProject/Generated/Strings+Generated.swift` & `Assets+Generated.swift`)
 - **Git Hooks**: pre-commit (`.pre-commit-config.yaml`)
 
 ## Directory & Architecture Rules
@@ -15,49 +15,41 @@ You are working on the **MySwiftUIProject** Swift/SwiftUI codebase. Adhere to th
 - Keep the Domain layer free of SwiftUI/UIKit imports.
 - Always map API DTO models to Domain Entities in the Data layer before passing them to the Domain.
 
+## View & ViewModel Conventions
+- Views instantiate their ViewModels inline via `@StateObject` and provide a parameterless `init()`:
+  ```swift
+  public struct FeatureView: View {
+      @StateObject private var viewModel = FeatureViewModel()
+      @EnvironmentObject var router: AppRouter
+
+      public init() {}
+  }
+  ```
+- ViewModels manage state using `ViewState<T: Equatable>` (`.idle`, `.loading`, `.success(T)`, `.empty`, `.error(String)`):
+  ```swift
+  @Published public var state: ViewState<[PostEntity]> = .idle
+  ```
+
 ## Dependency Injection (DI)
 - Done via custom `Container` (refer to `Core/DI/`).
 - Registrations are separated by concern:
-  - `DiContainer.swift`: Core/Network & DataSources
+  - `DiContainer.swift`: Core/Network, Router, Analytics & DataSources
   - `DiContainer+Mapper.swift`: Mappers
   - `DiContainer+Repository.swift`: Repositories
   - `DiContainer+UseCase.swift`: Use Cases
-- Resolving dependencies: Use `@Injected(\.propertyName)`:
+- Resolving dependencies: Use `@Injected(\.propertyName)` or `@InjectedObject(\.propertyName)`:
   ```swift
   @Injected(\.fetchPostsUseCase) private var fetchPostsUseCase
+  @Injected(\.router) private var router
+  @Injected(\.analyticsService) private var analyticsService
   ```
-- **IMPORTANT**: **DO NOT** pass dependencies (UseCases, Repositories) into initializer/constructor default parameters using `Container.shared`. Initializers of ViewModels and UseCases should remain parameterless where possible.
-
-## Localization (Strict Requirement)
-- **Do NOT** use `NSLocalizedString` or raw string literals.
-- SwiftGen generates dynamic **computed properties** under `L10n` enum.
-- Access strings via `L10n.keyName` (e.g., `L10n.settings` or `L10n.xPages(5)`).
-- Dynamic in-app language switching is supported out-of-the-box via `BundleToken.swift` checking `UserDefaults.standard.string(forKey: "app_language")` dynamically.
-
-## Developer Workflow Checks & Xcode Build Phases
-- **File Naming Conventions (`Check Naming` script)**: Xcode validates name suffixes during compilation:
-  - `Domain/UseCase/` -> `UseCase.swift`
-  - `Domain/Repository/` -> `Repository.swift`
-  - `Data/Repository/` -> `RepositoryImpl.swift`
-  - `Data/Mapper/` -> `Mapper.swift`
-  - `Data/RemoteDataSource/` and `Data/LocalDataSource/` -> `RemoteDataSource.swift` / `LocalDataSource.swift`
-  - `Presentation/Shared/Navigation/Routes/` -> `Route.swift`
-  - `Presentation/Shared/Navigation/Destinations/` -> `Destination.swift`
-  - `Presentation/Feature/` -> `View.swift`, `Views.swift`, or `ViewModel.swift`
-- **SwiftLint Clean Architecture Enforcements**: Runs automatically on Build Phase:
-  - `no_data_layer_in_presentation`: Presentation layer cannot access Data layer classes.
-  - `no_repository_in_presentation`: Presentation layer must only access Use Cases, never Repositories directly.
-  - `no_data_layer_in_domain`: Domain layer must not access Data layer classes.
-  - `no_ui_in_domain`: Domain layer must not import `SwiftUI` or `UIKit`.
-  - `no_usecase_in_data`: Data layer must not access Use Cases.
-- Ensure code style is checked and clean of SwiftLint warnings:
-  `swiftlint lint --fix --config .swiftlint.yml`
+- **IMPORTANT**: **DO NOT** pass dependencies (UseCases, Repositories) into initializer default parameters using `Container.shared`. Initializers of ViewModels and UseCases should remain parameterless.
 
 ## Navigation & Modular Routing
 We follow a decentralized, type-safe navigation system based on modular routes:
 - **Core Navigation Engine**: `AppRouter` is a lightweight wrapper around `UINavigationController` handling push/present/pop transitions.
 - **Routes (`Routes/` folder)**:
-  Feature routes are isolated into separate files in [`Routes/`](MySwiftUIProject/Presentation/Shared/Navigation/Routes/) and adopt `AppRouteType` (which is automatically `Hashable`). This route maps the destination (`destination`) and instantiates its own view (`makeView`):
+  Feature routes adopt `AppRouteType` and instantiate their own view (`makeView()` without parameters):
   ```swift
   public enum BookingRoute: AppRouteType {
       case screen1, screen2
@@ -69,16 +61,16 @@ We follow a decentralized, type-safe navigation system based on modular routes:
           }
       }
       @MainActor @ViewBuilder
-      public func makeView(factory: AppViewFactory) -> some View {
+      public func makeView() -> some View {
           switch self {
-          case .screen1: BookingScreen1()
-          case .screen2: BookingScreen2()
+          case .screen1: BookingScreen1View()
+          case .screen2: BookingScreen2View()
           }
       }
   }
   ```
 - **Destinations (`Destinations/` folder)**:
-  Destinations (parameterless) for pop back targets are declared in the folder [`Destinations/`](MySwiftUIProject/Presentation/Shared/Navigation/Destinations/) (one destination per file) adopting `String` and `FeatureDestination` (composition of `CaseIterable, Sendable, Hashable`):
+  Parameterless targets for pop-back navigation adopting `String, FeatureDestination`:
   ```swift
   public enum BookingDestination: String, FeatureDestination {
       case screen1, screen2
@@ -87,5 +79,21 @@ We follow a decentralized, type-safe navigation system based on modular routes:
 - **Invoking Navigation**:
   - Push to global route: `router.navigate(to: .settings)`
   - Push to modular feature route: `router.navigate(to: BookingRoute.screen1)`
-  - Normal pop: `router.pop()`
   - Pop directly back to a specific screen in the stack: `router.popToRoute(.booking(.screen1))`
+  - Deep Link Navigation: `router.handle(url: url)`
+
+## Global Toasts & Analytics
+- **Toasts**: Triggered via `router.showToast(...)` and rendered dynamically by `ToastContainerView`.
+- **Analytics**: Abstracted via `AnalyticsServiceProtocol` with auto screen-view tracking on navigation.
+
+## Localization (Strict Requirement)
+- **Do NOT** use `NSLocalizedString` or raw string literals.
+- SwiftGen generates dynamic **computed properties** under `L10n` enum.
+- Access strings via `L10n.keyName` (e.g., `L10n.settings` or `L10n.xPages(5)`).
+- Dynamic in-app language switching is supported via `BundleToken.swift`.
+
+## Developer Workflow Checks & Xcode Build Phases
+- **File Naming Conventions (`Check Naming` script)**: Validates suffixes (`UseCase.swift`, `Repository.swift`, `RepositoryImpl.swift`, `Mapper.swift`, `RemoteDataSource.swift`, `Route.swift`, `Destination.swift`, `View.swift`, `ViewModel.swift`).
+- **SwiftLint Clean Architecture Enforcements**: Runs on Build Phase (`no_data_layer_in_presentation`, `no_repository_in_presentation`, `no_data_layer_in_domain`, `no_ui_in_domain`, `no_usecase_in_data`).
+- Check code formatting: `swiftlint lint --fix --config .swiftlint.yml`
+- Feature generator scripts: `./create_feature.sh <FeatureName> <ui|full>`

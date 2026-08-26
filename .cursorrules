@@ -3,10 +3,10 @@
 You are working on the **MySwiftUIProject** SwiftUI application. Follow these coding conventions and patterns.
 
 ## Directory Structure
-- `MySwiftUIProject/Core/`: DI, extensions, themes, utilities.
+- `MySwiftUIProject/Core/`: DI, extensions, themes, utilities (`ViewState`, `NetworkMonitor`, `AnalyticsService`, `AppLogger`).
 - `MySwiftUIProject/Domain/`: Entities, Use Cases, Repository Protocols (Clean, no SwiftUI/UIKit imports).
-- `MySwiftUIProject/Data/`: DTOs, Mappers, Remote/Local DataSources, Repository Implementations.
-- `MySwiftUIProject/Presentation/`: Features (View & ViewModel), Router, Shared components.
+- `MySwiftUIProject/Data/`: DTOs, Mappers, Remote/Local DataSources, Repository Implementations, Network Client with Retry.
+- `MySwiftUIProject/Presentation/`: Features (View & ViewModel), Router, Shared components (`ToastContainerView`, `RemoteImage`, etc.).
 - `MySwiftUIProject/Generated/`: SwiftGen strings & assets.
 
 ## Architectural Conventions
@@ -14,26 +14,81 @@ You are working on the **MySwiftUIProject** SwiftUI application. Follow these co
 - View talks to Router and ViewModel.
 - ViewModel talks to Use Cases (Domain).
 - Keep domain logic in Use Cases, never leak API DTOs into Domain/Presentation. Use Mapper instead.
+- View state pattern: Use `ViewState<T: Equatable>` (`.idle`, `.loading`, `.success(T)`, `.empty`, `.error(String)`).
+
+## View & ViewModel Initialization
+- Views instantiate their ViewModels inline via `@StateObject` and provide a parameterless `init()`:
+  ```swift
+  public struct FeatureView: View {
+      @StateObject private var viewModel = FeatureViewModel()
+      @EnvironmentObject var router: AppRouter
+
+      public init() {}
+  }
+  ```
 
 ## Dependency Injection (DI)
 - custom `Container` registry in `Core/DI/`.
 - Registrations are split into modular files:
-  - `DiContainer.swift`: Core/Network & DataSources
+  - `DiContainer.swift`: Core/Network, Router, Analytics & DataSources
   - `DiContainer+Mapper.swift`: Mappers
   - `DiContainer+Repository.swift`: Repositories
   - `DiContainer+UseCase.swift`: Use Cases
-- Resolving dependencies: Use `@Injected(\.propertyName)`:
+- Resolving dependencies: Use `@Injected(\.propertyName)` or `@InjectedObject(\.propertyName)`:
   ```swift
   @Injected(\.fetchPostsUseCase) private var fetchPostsUseCase
+  @Injected(\.router) private var router
+  @Injected(\.analyticsService) private var analyticsService
   ```
-- **IMPORTANT**: **DO NOT** pass dependencies (UseCases, Repositories) into initializer/constructor default parameters using `Container.shared`. Initializers of ViewModels and UseCases should remain parameterless where possible.
+- **IMPORTANT**: **DO NOT** pass dependencies (UseCases, Repositories) into initializer default parameters using `Container.shared`. Initializers of ViewModels and UseCases should remain parameterless where possible.
+
+## Navigation & Modular Routing
+We follow a decentralized, type-safe navigation system based on modular routes:
+- **Core Navigation Engine**: `AppRouter` is a lightweight wrapper around `UINavigationController` handling push/present/pop transitions.
+- **Routes (`Routes/` folder)**:
+  Feature routes adopt `AppRouteType` and instantiate their own view (`makeView()` without parameters):
+  ```swift
+  public enum BookingRoute: AppRouteType {
+      case screen1, screen2
+      public var destination: AppRouteDestination { return .booking(bookingDestination) }
+      public var bookingDestination: BookingDestination {
+          switch self {
+          case .screen1: return .screen1
+          case .screen2: return .screen2
+          }
+      }
+      @MainActor @ViewBuilder
+      public func makeView() -> some View {
+          switch self {
+          case .screen1: BookingScreen1View()
+          case .screen2: BookingScreen2View()
+          }
+      }
+  }
+  ```
+- **Destinations (`Destinations/` folder)**:
+  Parameterless targets for pop-back navigation adopting `String, FeatureDestination`:
+  ```swift
+  public enum BookingDestination: String, FeatureDestination {
+      case screen1, screen2
+  }
+  ```
+- **Invoking Navigation**:
+  - Push to global route: `router.navigate(to: .settings)`
+  - Push to modular feature route: `router.navigate(to: BookingRoute.screen1)`
+  - Pop directly back to a specific screen in the stack: `router.popToRoute(.booking(.screen1))`
+  - Deep Link Handling: `router.handle(url: url)`
+
+## Global Toasts & Analytics
+- **Toasts**: Triggered via `router.showToast(...)` and rendered dynamically by `ToastContainerView`.
+- **Analytics**: Abstracted via `AnalyticsServiceProtocol` with auto screen-view tracking on navigation.
 
 ## Localization & String Assets
 - NEVER use `NSLocalizedString` or hardcoded string literals for UI labels.
 - Use SwiftGen-generated computed properties via `L10n`:
   - Static: `L10n.keyName`
   - With parameters: `L10n.keyWithArgs(param)`
-- Dynamic language switching dynamically queries `UserDefaults.standard.string(forKey: "app_language")` using the custom `BundleToken.swift`.
+- Dynamic language switching dynamically queries `UserDefaults.standard.string(forKey: "app_language")` using `BundleToken.swift`.
 
 ## Code Quality and Style & Xcode Build Phases
 - **File Naming Conventions (`Check Naming` script)**: Xcode validates name suffixes during compilation:
@@ -51,41 +106,5 @@ You are working on the **MySwiftUIProject** SwiftUI application. Follow these co
   - `no_data_layer_in_domain`: Domain layer must not access Data layer classes.
   - `no_ui_in_domain`: Domain layer must not import `SwiftUI` or `UIKit`.
   - `no_usecase_in_data`: Data layer must not access Use Cases.
-- Ensure your code complies with the SwiftLint configuration in `.swiftlint.yml`. Run `swiftlint lint --fix --config .swiftlint.yml` to format.
-
-## Navigation & Modular Routing
-We follow a decentralized, type-safe navigation system based on modular routes:
-- **Core Navigation Engine**: `AppRouter` is a lightweight wrapper around `UINavigationController` handling push/present/pop transitions.
-- **Routes (`Routes/` folder)**:
-  Feature routes are isolated into separate files in [`Routes/`](MySwiftUIProject/Presentation/Shared/Navigation/Routes/) and adopt `AppRouteType` (which is automatically `Hashable`). This route maps the destination (`destination`) and instantiates its own view (`makeView`):
-  ```swift
-  public enum BookingRoute: AppRouteType {
-      case screen1, screen2
-      public var destination: AppRouteDestination { return .booking(bookingDestination) }
-      public var bookingDestination: BookingDestination {
-          switch self {
-          case .screen1: return .screen1
-          case .screen2: return .screen2
-          }
-      }
-      @MainActor @ViewBuilder
-      public func makeView(factory: AppViewFactory) -> some View {
-          switch self {
-          case .screen1: BookingScreen1()
-          case .screen2: BookingScreen2()
-          }
-      }
-  }
-  ```
-- **Destinations (`Destinations/` folder)**:
-  Destinations (parameterless) for pop back targets are declared in the folder [`Destinations/`](MySwiftUIProject/Presentation/Shared/Navigation/Destinations/) (one destination per file) adopting `String` and `FeatureDestination` (composition of `CaseIterable, Sendable, Hashable`):
-  ```swift
-  public enum BookingDestination: String, FeatureDestination {
-      case screen1, screen2
-  }
-  ```
-- **Invoking Navigation**:
-  - Push to global route: `router.navigate(to: .settings)`
-  - Push to modular feature route: `router.navigate(to: BookingRoute.screen1)`
-  - Normal pop: `router.pop()`
-  - Pop directly back to a specific screen in the stack: `router.popToRoute(.booking(.screen1))`
+- Ensure your code complies with `.swiftlint.yml`. Run `swiftlint lint --fix --config .swiftlint.yml` to format.
+- Feature generator scripts: `./create_feature.sh <FeatureName> <ui|full>`
