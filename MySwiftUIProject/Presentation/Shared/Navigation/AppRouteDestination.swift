@@ -23,6 +23,7 @@ public enum AppRouteDestination: Hashable, Sendable {
     case profile(ProfileDestination)
     case search(SearchDestination)
     case support(SupportDestination)
+    case bottomSheet(BottomSheetDestination)
 }
 
 // MARK: - Feature Destination Protocol
@@ -43,12 +44,12 @@ public protocol AppRouteType: Hashable {
 
 public final class RouteHostingController<Content: View>: UIHostingController<Content>, RouteIdentifiable {
     public let routeDestination: AppRouteDestination?
-    
+
     public init(rootView: Content, routeDestination: AppRouteDestination?) {
         self.routeDestination = routeDestination
         super.init(rootView: rootView)
     }
-    
+
     @MainActor @objc required dynamic init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }

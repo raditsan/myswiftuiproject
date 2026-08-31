@@ -114,7 +114,7 @@ public final class AppRouter: ObservableObject {
             guard let identifiable = vc as? RouteIdentifiable else { return false }
             return identifiable.routeDestination == destination
         }
-        
+
         if let target = targetVC {
             navigationController.popToViewController(target, animated: true)
         } else {
@@ -128,7 +128,37 @@ public final class AppRouter: ObservableObject {
         present(view, style: .pageSheet)
     }
 
+    /// Presents any route conforming to AppRouteType as a modal sheet (.pageSheet).
+    public func presentSheet<R: AppRouteType>(to route: R) {
+        analyticsService.trackScreenView(name: String(describing: route.destination))
+        let view = route.makeView()
+        present(view, style: .pageSheet)
+    }
+
+    /// Presents a global AppRoute as a modal sheet (.pageSheet).
+    /// Supports implicit enum type inference at call sites (e.g. router.presentSheet(to: .sheet(.sheet1))).
+    public func presentSheet(to route: AppRoute) {
+        analyticsService.trackScreenView(name: String(describing: route.destination))
+        let view = route.makeView()
+        present(view, style: .pageSheet)
+    }
+
     public func presentFullScreenCover<V: View>(_ view: V) {
+        present(view, style: .fullScreen)
+    }
+
+    /// Presents any route conforming to AppRouteType as a full screen modal cover (.fullScreen).
+    public func presentFullScreenCover<R: AppRouteType>(to route: R) {
+        analyticsService.trackScreenView(name: String(describing: route.destination))
+        let view = route.makeView()
+        present(view, style: .fullScreen)
+    }
+
+    /// Presents a global AppRoute as a full screen modal cover (.fullScreen).
+    /// Supports implicit enum type inference at call sites (e.g. router.presentFullScreenCover(to: .settings)).
+    public func presentFullScreenCover(to route: AppRoute) {
+        analyticsService.trackScreenView(name: String(describing: route.destination))
+        let view = route.makeView()
         present(view, style: .fullScreen)
     }
 

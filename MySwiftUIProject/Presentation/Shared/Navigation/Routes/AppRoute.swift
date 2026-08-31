@@ -19,6 +19,7 @@ public enum AppRoute: AppRouteType {
     case profile(ProfileRoute)
     case search(SearchRoute)
     case support(SupportRoute)
+    case sheet(BottomSheetRoute)
 
     public var destination: AppRouteDestination {
         switch self {
@@ -42,6 +43,8 @@ public enum AppRoute: AppRouteType {
             return .search(subRoute.searchDestination)
         case .support(let subRoute):
             return .support(subRoute.supportDestination)
+        case .sheet(let subRoute):
+            return .bottomSheet(subRoute.sheetDestination)
         }
     }
 
@@ -67,6 +70,8 @@ public enum AppRoute: AppRouteType {
         case .search(let subRoute):
             subRoute.makeView()
         case .support(let subRoute):
+            subRoute.makeView()
+        case .sheet(let subRoute):
             subRoute.makeView()
         }
     }

@@ -283,7 +283,8 @@ extension HomeView {
                 Button(action: {
                     viewModel.titleInput = ""
                     viewModel.bodyInput = ""
-                    viewModel.isShowingCreateSheet = true
+                   viewModel.isShowingCreateSheet = true
+//                     router.presentSheet(to: .sheet(.sheet1))
                 }) {
                     HStack(spacing: 8) {
                         Image(systemName: "plus")
