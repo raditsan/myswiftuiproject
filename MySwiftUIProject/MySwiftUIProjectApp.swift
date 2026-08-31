@@ -35,6 +35,9 @@ struct MySwiftUIProjectApp: App {
 
         // 2. Set the initial root screen to splash
         router.setRootView(to: .splash)
+
+        // 3. Configure Global Toast Window Overlay
+        ToastWindowManager.shared.configure(alertCoordinator: router.alertCoordinator)
     }
 
     var body: some Scene {

@@ -30,8 +30,7 @@ public struct FullScreenImageView: View {
 
                 if let image = uiImage {
                     Image(uiImage: image)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
+                        .resizable().scaledToFit()
                         .scaleEffect(scale)
                         .offset(offset)
                         .gesture(

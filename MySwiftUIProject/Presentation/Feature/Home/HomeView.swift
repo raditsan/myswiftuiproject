@@ -88,6 +88,7 @@ public struct HomeView: View {
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button("Cancel") {
+                            router.showToast(.init(title: "Cancel", message: "Cancel Create Post", style: .warning))
                             viewModel.isShowingCreateSheet = false
                         }
                     }
@@ -232,8 +233,7 @@ extension HomeView {
                         // Left Thumbnail (RemoteImage)
                         RemoteImage(url: URL(string: "https://picsum.photos/id/\((post.id % 50) + 10)/100/100")) { image in
                             image
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
+                                .resizable().scaledToFill()
                         } placeholder: {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 10)

@@ -35,8 +35,7 @@ public struct PostDetailView: View {
                 // Header Image
                 RemoteImage(url: URL(string: "https://picsum.photos/id/\((viewModel.post.id % 50) + 10)/600/400")) { image in
                     image
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
+                        .resizable().scaledToFill()
                         .frame(height: 200)
                         .clipped()
                         .cornerRadius(16)
