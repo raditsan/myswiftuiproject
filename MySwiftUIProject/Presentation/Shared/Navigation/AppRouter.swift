@@ -124,23 +124,36 @@ public final class AppRouter: ObservableObject {
 
     // MARK: - Modal Presentations
 
-    public func presentSheet<V: View>(_ view: V) {
-        present(view, style: .pageSheet)
+    /// Presents any concrete View as a modal sheet with configurable configuration.
+    public func presentSheet<V: View>(
+        _ view: V,
+        configuration: SheetConfiguration = .default
+    ) {
+        present(view, style: .pageSheet, configuration: configuration)
     }
 
     /// Presents any route conforming to AppRouteType as a modal sheet (.pageSheet).
-    public func presentSheet<R: AppRouteType>(to route: R) {
+    /// Defaults to the route's declared sheetConfiguration, or falls back to .default.
+    public func presentSheet<R: AppRouteType>(
+        to route: R,
+        configuration: SheetConfiguration? = nil
+    ) {
         analyticsService.trackScreenView(name: String(describing: route.destination))
         let view = route.makeView()
-        present(view, style: .pageSheet)
+        let effectiveConfig = configuration ?? route.sheetConfiguration ?? .default
+        present(view, style: .pageSheet, configuration: effectiveConfig)
     }
 
     /// Presents a global AppRoute as a modal sheet (.pageSheet).
-    /// Supports implicit enum type inference at call sites (e.g. router.presentSheet(to: .sheet(.sheet1))).
-    public func presentSheet(to route: AppRoute) {
+    /// Supports implicit enum type inference at call sites (e.g. router.presentSheet(to: .sheet(.sheet1), configuration: .detents([.medium, .large]))).
+    public func presentSheet(
+        to route: AppRoute,
+        configuration: SheetConfiguration? = nil
+    ) {
         analyticsService.trackScreenView(name: String(describing: route.destination))
         let view = route.makeView()
-        present(view, style: .pageSheet)
+        let effectiveConfig = configuration ?? route.sheetConfiguration ?? .default
+        present(view, style: .pageSheet, configuration: effectiveConfig)
     }
 
     public func presentFullScreenCover<V: View>(_ view: V) {
@@ -168,10 +181,46 @@ public final class AppRouter: ObservableObject {
 
     // MARK: - Private Generic Helpers (no AnyView)
 
-    /// Presents any concrete View modally with a specified presentation style.
-    private func present<V: View>(_ view: V, style: UIModalPresentationStyle = .automatic) {
+    /// Presents any concrete View modally with a specified presentation style and sheet configuration.
+    private func present<V: View>(
+        _ view: V,
+        style: UIModalPresentationStyle = .automatic,
+        configuration: SheetConfiguration = .default
+    ) {
         let hosting = UIHostingController(rootView: addEnvironment(to: view))
         hosting.modalPresentationStyle = style
+        if let userInterfaceStyle = preferredColorScheme?.toUIUserInterfaceStyle {
+            hosting.overrideUserInterfaceStyle = userInterfaceStyle
+        }
+        if #available(iOS 15.0, *), let sheet = hosting.sheetPresentationController {
+            let uikitDetents: [UISheetPresentationController.Detent] = configuration.detents.map { $0.uiKitDetent }
+            sheet.detents = uikitDetents.isEmpty ? [.large()] : uikitDetents
+
+            let initialDetent = configuration.selectedDetent ?? configuration.detents.first
+            if let selectedIdentifier = initialDetent?.uiKitIdentifier {
+                sheet.selectedDetentIdentifier = selectedIdentifier
+            }
+
+            switch configuration.dragIndicator {
+            case .visible:
+                sheet.prefersGrabberVisible = true
+            case .hidden:
+                sheet.prefersGrabberVisible = false
+            case .automatic:
+                sheet.prefersGrabberVisible = configuration.detents.count > 1
+            }
+
+            if let cornerRadius = configuration.cornerRadius {
+                sheet.preferredCornerRadius = cornerRadius
+            }
+
+            if let undimmed = configuration.largestUndimmedDetent?.uiKitIdentifier {
+                sheet.largestUndimmedDetentIdentifier = undimmed
+            }
+
+            sheet.prefersScrollingExpandsWhenScrolledToEdge = true
+        }
+
         navigationController.present(hosting, animated: true)
     }
 

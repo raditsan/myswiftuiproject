@@ -75,4 +75,13 @@ public enum AppRoute: AppRouteType {
             subRoute.makeView()
         }
     }
+
+    public var sheetConfiguration: SheetConfiguration? {
+        switch self {
+        case .sheet(let subRoute):
+            return subRoute.sheetConfiguration
+        default:
+            return nil
+        }
+    }
 }

@@ -20,6 +20,16 @@ public enum BottomSheetRoute: AppRouteType {
         }
     }
 
+    public var sheetConfiguration: SheetConfiguration? {
+        switch self {
+        case .sheet1:
+            return SheetConfiguration(
+                detents: [.medium, .large],
+                dragIndicator: .visible
+            )
+        }
+    }
+
     @MainActor @ViewBuilder
     public func makeView() -> some View {
         switch self {

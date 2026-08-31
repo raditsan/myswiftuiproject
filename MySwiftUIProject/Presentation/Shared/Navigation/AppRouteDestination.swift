@@ -40,6 +40,11 @@ public protocol AppRouteType: Hashable {
     associatedtype RouteView: View
     var destination: AppRouteDestination { get }
     @MainActor @ViewBuilder func makeView() -> RouteView
+    var sheetConfiguration: SheetConfiguration? { get }
+}
+
+public extension AppRouteType {
+    var sheetConfiguration: SheetConfiguration? { nil }
 }
 
 public final class RouteHostingController<Content: View>: UIHostingController<Content>, RouteIdentifiable {
