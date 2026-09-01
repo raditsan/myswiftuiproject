@@ -38,6 +38,9 @@ struct MySwiftUIProjectApp: App {
 
         // 3. Configure Global Toast Window Overlay
         ToastWindowManager.shared.configure(alertCoordinator: router.alertCoordinator)
+
+        print("init1")
+        print("init2")
     }
 
     var body: some Scene {
