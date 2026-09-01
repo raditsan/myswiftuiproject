@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - Pop Back Demo Route Enum
 public enum PopBackDemoRoute: AppRouteType {
     case screenA
-    case screenB
+    case screenB(param: String)
     case screenC
     case screenD
 
@@ -32,8 +32,8 @@ public enum PopBackDemoRoute: AppRouteType {
         switch self {
         case .screenA:
             ScreenA()
-        case .screenB:
-            ScreenB()
+        case let .screenB(param):
+            ScreenB(param: param)
         case .screenC:
             ScreenC()
         case .screenD:

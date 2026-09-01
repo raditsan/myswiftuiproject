@@ -10,23 +10,23 @@ import SwiftUI
 // MARK: - Screen A
 public struct ScreenA: View {
     @EnvironmentObject var router: AppRouter
-    
+
     public init() {}
-    
+
     public var body: some View {
         VStack(spacing: 20) {
             Text("Screen A")
                 .font(.largeTitle.bold())
                 .foregroundColor(.indigo)
-            
+
             Text("This is the starting screen of the pop back demo (A -> B -> C -> D).")
                 .font(.body)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
-            
+
             Button(action: {
-                router.navigate(to: .demo(.screenB))
+                router.navigate(to: .demo(.screenB(param: Date().timeIntervalSince1970.description)))
             }) {
                 Text("Go to Screen B")
                     .font(.body.bold())
@@ -44,22 +44,25 @@ public struct ScreenA: View {
 
 // MARK: - Screen B
 public struct ScreenB: View {
+    let param: String
     @EnvironmentObject var router: AppRouter
-    
-    public init() {}
-    
+
+    public init(param: String) {
+        self.param = param
+    }
+
     public var body: some View {
         VStack(spacing: 20) {
-            Text("Screen B")
+            Text("Screen B \(param)")
                 .font(.largeTitle.bold())
                 .foregroundColor(.blue)
-            
+
             Text("This is Screen B. We want to pop directly back here from Screen D.")
                 .font(.body)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
-            
+
             Button(action: {
                 router.navigate(to: .demo(.screenC))
             }) {
@@ -72,7 +75,7 @@ public struct ScreenB: View {
                     .cornerRadius(10)
             }
             .padding(.horizontal, 40)
-            
+
             Button(action: {
                 router.navigate(to: .demo(.screenA))
             }) {
@@ -93,21 +96,21 @@ public struct ScreenB: View {
 // MARK: - Screen C
 public struct ScreenC: View {
     @EnvironmentObject var router: AppRouter
-    
+
     public init() {}
-    
+
     public var body: some View {
         VStack(spacing: 20) {
             Text("Screen C")
                 .font(.largeTitle.bold())
                 .foregroundColor(.teal)
-            
+
             Text("This is Screen C. One step away from D.")
                 .font(.body)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
-            
+
             Button(action: {
                 router.navigate(to: .demo(.screenD))
             }) {
@@ -128,21 +131,21 @@ public struct ScreenC: View {
 // MARK: - Screen D
 public struct ScreenD: View {
     @EnvironmentObject var router: AppRouter
-    
+
     public init() {}
-    
+
     public var body: some View {
         VStack(spacing: 20) {
             Text("Screen D")
                 .font(.largeTitle.bold())
                 .foregroundColor(.orange)
-            
+
             Text("This is Screen D. From here, you can choose to pop back normally (to C) or pop back straight to B!")
                 .font(.body)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
-            
+
             // Pop back to B
             Button(action: {
                 router.popToRoute(.demo(.screenB))
@@ -156,7 +159,7 @@ public struct ScreenD: View {
                     .cornerRadius(10)
             }
             .padding(.horizontal, 40)
-            
+
             // Pop back normally (to C)
             Button(action: {
                 router.pop()
