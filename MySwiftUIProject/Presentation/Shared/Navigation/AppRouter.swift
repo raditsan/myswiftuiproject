@@ -73,7 +73,11 @@ public final class AppRouter: ObservableObject {
         let deepLinkHandler = DeepLinkHandler()
         if let targetRoute = deepLinkHandler.parse(url: url) {
             AppLogger.shared.info("Handling deep link URL: \(url.absoluteString)", category: .general)
-            navigate(to: targetRoute)
+            if case let .deeplinkFetch(entryPoint) = targetRoute {
+                deeplinkLoader(entryPoint)
+            } else {
+                navigate(to: targetRoute)
+            }
         }
     }
 
@@ -127,56 +131,60 @@ public final class AppRouter: ObservableObject {
     /// Presents any concrete View as a modal sheet with configurable configuration.
     public func presentSheet<V: View>(
         _ view: V,
-        configuration: SheetConfiguration = .default
+        configuration: SheetConfiguration = .default,
+        animated: Bool = true
     ) {
-        present(view, style: .pageSheet, configuration: configuration)
+        present(view, style: .pageSheet, configuration: configuration, animated: animated)
     }
 
     /// Presents any route conforming to AppRouteType as a modal sheet (.pageSheet).
     /// Defaults to the route's declared sheetConfiguration, or falls back to .default.
     public func presentSheet<R: AppRouteType>(
         to route: R,
-        configuration: SheetConfiguration? = nil
+        configuration: SheetConfiguration? = nil,
+        animated: Bool = true
     ) {
         analyticsService.trackScreenView(name: String(describing: route.destination))
         let view = route.makeView()
         let effectiveConfig = configuration ?? route.sheetConfiguration ?? .default
-        present(view, style: .pageSheet, configuration: effectiveConfig)
+        present(view, style: .pageSheet, configuration: effectiveConfig, animated: animated)
     }
 
     /// Presents a global AppRoute as a modal sheet (.pageSheet).
     /// Supports implicit enum type inference at call sites (e.g. router.presentSheet(to: .sheet(.sheet1), configuration: .detents([.medium, .large]))).
     public func presentSheet(
         to route: AppRoute,
-        configuration: SheetConfiguration? = nil
+        configuration: SheetConfiguration? = nil,
+        animated: Bool = true
     ) {
         analyticsService.trackScreenView(name: String(describing: route.destination))
         let view = route.makeView()
         let effectiveConfig = configuration ?? route.sheetConfiguration ?? .default
-        present(view, style: .pageSheet, configuration: effectiveConfig)
+        present(view, style: .pageSheet, configuration: effectiveConfig, animated: animated)
     }
 
-    public func presentFullScreenCover<V: View>(_ view: V) {
-        present(view, style: .fullScreen)
+    public func dismissModal(animated: Bool = true, completion: (() -> Void)? = nil) {
+        navigationController.dismiss(animated: animated, completion: completion)
     }
-
-    /// Presents any route conforming to AppRouteType as a full screen modal cover (.fullScreen).
-    public func presentFullScreenCover<R: AppRouteType>(to route: R) {
+    
+    public func dismissModalAsync(animated: Bool = true) async {
+        await withCheckedContinuation { continuation in
+            navigationController.dismiss(animated: animated) {
+                continuation.resume()
+            }
+        }
+    }
+    
+    public func deeplinkLoader(_ entrypoint: DeeplinkEntryPoint) {
+        let route: AppRoute = .deeplinkFetch(entrypoint)
         analyticsService.trackScreenView(name: String(describing: route.destination))
         let view = route.makeView()
-        present(view, style: .fullScreen)
-    }
-
-    /// Presents a global AppRoute as a full screen modal cover (.fullScreen).
-    /// Supports implicit enum type inference at call sites (e.g. router.presentFullScreenCover(to: .settings)).
-    public func presentFullScreenCover(to route: AppRoute) {
-        analyticsService.trackScreenView(name: String(describing: route.destination))
-        let view = route.makeView()
-        present(view, style: .fullScreen)
-    }
-
-    public func dismissModal() {
-        navigationController.dismiss(animated: true)
+        present(
+            view,
+            style: .overFullScreen,
+            configuration: SheetConfiguration(isTransparent: true),
+            animated: false
+        )
     }
 
     // MARK: - Private Generic Helpers (no AnyView)
@@ -185,10 +193,17 @@ public final class AppRouter: ObservableObject {
     private func present<V: View>(
         _ view: V,
         style: UIModalPresentationStyle = .automatic,
-        configuration: SheetConfiguration = .default
+        configuration: SheetConfiguration = .default,
+        animated: Bool = true
     ) {
         let hosting = UIHostingController(rootView: addEnvironment(to: view))
         hosting.modalPresentationStyle = style
+        
+        if configuration.isTransparent {
+            hosting.view.backgroundColor = .clear
+            hosting.view.isOpaque = false
+        }
+
         if let userInterfaceStyle = preferredColorScheme?.toUIUserInterfaceStyle {
             hosting.overrideUserInterfaceStyle = userInterfaceStyle
         }
@@ -221,7 +236,7 @@ public final class AppRouter: ObservableObject {
             sheet.prefersScrollingExpandsWhenScrolledToEdge = true
         }
 
-        navigationController.present(hosting, animated: true)
+        navigationController.present(hosting, animated: animated)
     }
 
     /// Injects shared environment values into any View.

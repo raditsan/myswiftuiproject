@@ -82,19 +82,22 @@ public struct SheetConfiguration: Sendable {
     public var dragIndicator: SheetDragIndicator
     public var cornerRadius: CGFloat?
     public var largestUndimmedDetent: AppPresentationDetent?
+    public var isTransparent: Bool
 
     public init(
         detents: [AppPresentationDetent] = [.large],
         selectedDetent: AppPresentationDetent? = nil,
         dragIndicator: SheetDragIndicator = .automatic,
         cornerRadius: CGFloat? = nil,
-        largestUndimmedDetent: AppPresentationDetent? = nil
+        largestUndimmedDetent: AppPresentationDetent? = nil,
+        isTransparent: Bool = false
     ) {
         self.detents = detents
         self.selectedDetent = selectedDetent
         self.dragIndicator = dragIndicator
         self.cornerRadius = cornerRadius
         self.largestUndimmedDetent = largestUndimmedDetent
+        self.isTransparent = isTransparent
     }
 
     public static var `default`: SheetConfiguration {
@@ -106,6 +109,24 @@ public struct SheetConfiguration: Sendable {
         selectedDetent: AppPresentationDetent? = nil,
         dragIndicator: SheetDragIndicator = .automatic,
         cornerRadius: CGFloat? = nil,
+        largestUndimmedDetent: AppPresentationDetent? = nil,
+        isTransparent: Bool = false
+    ) -> SheetConfiguration {
+        SheetConfiguration(
+            detents: detents,
+            selectedDetent: selectedDetent,
+            dragIndicator: dragIndicator,
+            cornerRadius: cornerRadius,
+            largestUndimmedDetent: largestUndimmedDetent,
+            isTransparent: isTransparent
+        )
+    }
+
+    public static func transparent(
+        detents: [AppPresentationDetent] = [.large],
+        selectedDetent: AppPresentationDetent? = nil,
+        dragIndicator: SheetDragIndicator = .automatic,
+        cornerRadius: CGFloat? = nil,
         largestUndimmedDetent: AppPresentationDetent? = nil
     ) -> SheetConfiguration {
         SheetConfiguration(
@@ -113,7 +134,8 @@ public struct SheetConfiguration: Sendable {
             selectedDetent: selectedDetent,
             dragIndicator: dragIndicator,
             cornerRadius: cornerRadius,
-            largestUndimmedDetent: largestUndimmedDetent
+            largestUndimmedDetent: largestUndimmedDetent,
+            isTransparent: true
         )
     }
 }

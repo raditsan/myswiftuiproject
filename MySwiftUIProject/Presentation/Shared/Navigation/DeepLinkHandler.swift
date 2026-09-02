@@ -8,46 +8,35 @@
 import Foundation
 
 public struct DeepLinkHandler: Sendable {
+    /// All registered route types that support deeplink resolution.
+    /// `AppRoute` handles global routes (home, settings, post).
+    /// Add modular route types here after implementing `deepLinkHost` and `deepLinkResolve`.
+    private static let registeredRoutes: [any AppRouteType.Type] = [
+        AppRoute.self,
+        BookingRoute.self
+    ]
+
     public init() {}
 
     /// Parses an incoming URL and resolves it to a matching AppRoute.
     /// Supports custom scheme (myswiftuiproject://) and Universal Links.
     public func parse(url: URL) -> AppRoute? {
-        let pathComponents = url.pathComponents.filter { $0 != "/" }
         let host = url.host?.lowercased()
+        let pathComponents = url.pathComponents.filter { $0 != "/" }
 
-        // Handle myswiftuiproject://settings or https://app.com/settings
-        if host == "settings" || pathComponents.first == "settings" {
-            return .settings
+        // Build unified path: [host, ...pathComponents] for custom scheme,
+        // or just pathComponents for universal links.
+        let fullPath: [String]
+        if let host, !pathComponents.contains(host) {
+            fullPath = [host] + pathComponents
+        } else {
+            fullPath = pathComponents
         }
 
-        // Handle myswiftuiproject://home or https://app.com/home
-        if host == "home" || pathComponents.first == "home" {
-            return .home
-        }
-
-        // Handle myswiftuiproject://booking/screen1
-        if host == "booking" || pathComponents.first == "booking" {
-            let screen = pathComponents.last ?? ""
-            switch screen {
-            case "screen2": return .booking(.screen2)
-            default: return .booking(.screen1)
+        for route in Self.registeredRoutes {
+            if let resolved = route.deepLinkResolve(pathComponents: fullPath) {
+                return resolved
             }
-        }
-
-        // Handle myswiftuiproject://profile/screen1
-        if host == "profile" || pathComponents.first == "profile" {
-            return .profile(.screen1)
-        }
-
-        // Handle myswiftuiproject://support
-        if host == "support" || pathComponents.first == "support" {
-            return .support(.screen1)
-        }
-
-        // Handle myswiftuiproject://search
-        if host == "search" || pathComponents.first == "search" {
-            return .search(.screen1)
         }
 
         return nil

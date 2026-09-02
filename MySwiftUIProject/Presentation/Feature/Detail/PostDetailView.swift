@@ -8,32 +8,84 @@
 import SwiftUI
 
 public struct PostDetailView: View {
-    @ObservedObject var viewModel: PostDetailViewModel
+    @StateObject private var viewModel: PostDetailViewModel
     @EnvironmentObject var router: AppRouter
     @State private var isShowingDeleteAlert = false
 
-    public init(viewModel: PostDetailViewModel) {
-        self.viewModel = viewModel
+    /// Init from full entity (existing flow from HomeView)
+    public init(post: PostEntity) {
+        _viewModel = StateObject(wrappedValue: PostDetailViewModel(post: post))
+    }
+
+    /// Init from ID only (deeplink flow)
+    public init(postId: Int) {
+        _viewModel = StateObject(wrappedValue: PostDetailViewModel(postId: postId))
     }
 
     public var body: some View {
+        Group {
+            switch viewModel.state {
+            case .idle, .loading:
+                VStack(spacing: 16) {
+                    ProgressView()
+                        .tint(.indigo)
+                    Text("Loading post...")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            case .error(let message):
+                VStack(spacing: 16) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .font(.largeTitle)
+                        .foregroundColor(.orange)
+                    Text("Failed to load post")
+                        .font(.headline)
+                    Text(message)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                    Button("Retry") {
+                        viewModel.state = .loading
+                        Task { await viewModel.loadPost() }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.indigo)
+                }
+                .padding()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            case .success(let post):
+                postDetailContent(post: post)
+            case .empty:
+                EmptyView()
+            }
+        }
+        .background(Color(UIColor.systemGroupedBackground).ignoresSafeArea())
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await viewModel.loadPost() }
+    }
+
+    // MARK: - Post Detail Content
+
+    @ViewBuilder
+    private func postDetailContent(post: PostEntity) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 // Header Area
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("API CRUD Post #\(viewModel.post.id)")
+                    Text("API CRUD Post #\(post.id)")
                         .font(.caption)
                         .fontWeight(.bold)
                         .foregroundColor(.indigo)
                         .textCase(.uppercase)
 
-                    Text(viewModel.post.title)
+                    Text(post.title)
                         .font(.title2)
                         .fontWeight(.black)
                         .foregroundColor(.primary)
                 }
                 // Header Image
-                RemoteImage(url: URL(string: "https://picsum.photos/id/\((viewModel.post.id % 50) + 10)/600/400")) { image in
+                RemoteImage(url: URL(string: "https://picsum.photos/id/\((post.id % 50) + 10)/600/400")) { image in
                     image
                         .resizable().scaledToFill()
                         .frame(height: 200)
@@ -53,7 +105,7 @@ public struct PostDetailView: View {
 
                 // Body content Card
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(viewModel.post.body)
+                    Text(post.body)
                         .font(.body)
                         .foregroundColor(.secondary)
                         .lineSpacing(6)
@@ -73,13 +125,11 @@ public struct PostDetailView: View {
                 }
             }
         }
-        .background(Color(UIColor.systemGroupedBackground).ignoresSafeArea())
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {
                 Button(action: {
-                    viewModel.titleInput = viewModel.post.title
-                    viewModel.bodyInput = viewModel.post.body
+                    viewModel.titleInput = post.title
+                    viewModel.bodyInput = post.body
                     viewModel.isShowingEditSheet = true
                 }) {
                     Image(systemName: "pencil")
@@ -95,50 +145,62 @@ public struct PostDetailView: View {
             }
         }
         .alert(isPresented: $isShowingDeleteAlert) {
-            Alert(
-                title: Text("Delete Post"),
-                // swiftlint:disable:next line_length
-                message: Text("Are you sure you want to delete this post? This operation will notify the API and update the local database cache."),
-                primaryButton: .destructive(Text("Delete")) {
-                    Task {
-                        let success = await viewModel.deletePost()
-                        if success {
-                            router.pop()
-                        }
-                    }
-                },
-                secondaryButton: .cancel()
-            )
+            deletePostAlert
         }
         .sheet(isPresented: $viewModel.isShowingEditSheet) {
-            NavigationView {
-                Form {
-                    Section(header: Text("Post Details")) {
-                        TextField("Title", text: $viewModel.titleInput)
-                        TextEditor(text: $viewModel.bodyInput)
-                            .frame(minHeight: 120)
+            editPostSheet
+        }
+    }
+
+    // MARK: - Delete Alert
+
+    private var deletePostAlert: Alert {
+        Alert(
+            title: Text("Delete Post"),
+            // swiftlint:disable:next line_length
+            message: Text("Are you sure you want to delete this post? This operation will notify the API and update the local database cache."),
+            primaryButton: .destructive(Text("Delete")) {
+                Task {
+                    let success = await viewModel.deletePost()
+                    if success {
+                        router.pop()
                     }
                 }
-                .navigationTitle("Edit Post")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarLeading) {
-                        Button("Cancel") {
-                            viewModel.isShowingEditSheet = false
-                        }
+            },
+            secondaryButton: .cancel()
+        )
+    }
+
+    // MARK: - Edit Sheet
+
+    private var editPostSheet: some View {
+        NavigationView {
+            Form {
+                Section(header: Text("Post Details")) {
+                    TextField("Title", text: $viewModel.titleInput)
+                    TextEditor(text: $viewModel.bodyInput)
+                        .frame(minHeight: 120)
+                }
+            }
+            .navigationTitle("Edit Post")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Cancel") {
+                        viewModel.isShowingEditSheet = false
                     }
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        if viewModel.isLoading {
-                            ProgressView()
-                        } else {
-                            Button("Save") {
-                                Task {
-                                    await viewModel.updatePost()
-                                }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    if viewModel.isLoading {
+                        ProgressView()
+                    } else {
+                        Button("Save") {
+                            Task {
+                                await viewModel.updatePost()
                             }
-                            .font(.body.bold())
-                            .foregroundColor(.indigo)
                         }
+                        .font(.body.bold())
+                        .foregroundColor(.indigo)
                     }
                 }
             }

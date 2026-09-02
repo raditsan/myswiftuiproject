@@ -43,4 +43,19 @@ public enum BookingRoute: AppRouteType {
             BookingScreen5()
         }
     }
+
+    public static var deepLinkHost: String? { "booking" }
+
+    public static func deepLinkResolve(pathComponents: [String]) -> AppRoute? {
+        guard pathComponents.first == deepLinkHost else { return nil }
+        let subPath = pathComponents.dropFirst().first
+
+        switch subPath {
+        case "screen2": return .booking(.screen2)
+        case "screen3": return .booking(.screen3)
+        case "screen4": return .booking(.screen4)
+        case "screen5": return .booking(.screen5)
+        default:        return .booking(.screen1)
+        }
+    }
 }

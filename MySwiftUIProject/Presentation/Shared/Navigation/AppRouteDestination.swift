@@ -16,6 +16,7 @@ public enum AppRouteDestination: Hashable, Sendable {
     case splash
     case home
     case settings
+    case deeplinkFetch
     case postDetail
     case demo(PopBackDemoDestination)
     case booking(BookingDestination)
@@ -41,10 +42,14 @@ public protocol AppRouteType: Hashable {
     var destination: AppRouteDestination { get }
     @MainActor @ViewBuilder func makeView() -> RouteView
     var sheetConfiguration: SheetConfiguration? { get }
+    static var deepLinkHost: String? { get }
+    static func deepLinkResolve(pathComponents: [String]) -> AppRoute?
 }
 
 public extension AppRouteType {
     var sheetConfiguration: SheetConfiguration? { nil }
+    static var deepLinkHost: String? { nil }
+    static func deepLinkResolve(pathComponents: [String]) -> AppRoute? { nil }
 }
 
 public final class RouteHostingController<Content: View>: UIHostingController<Content>, RouteIdentifiable {

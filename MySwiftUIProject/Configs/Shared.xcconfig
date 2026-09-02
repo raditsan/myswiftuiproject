@@ -15,3 +15,6 @@ PRODUCT_BUNDLE_IDENTIFIER = id.kucingoyen.myswiftuiproject
 
 // Minimum iOS Deployment Target
 IPHONEOS_DEPLOYMENT_TARGET = 15.0
+
+// URL Scheme for Deeplinking
+APP_URL_SCHEME = myswiftuiproject

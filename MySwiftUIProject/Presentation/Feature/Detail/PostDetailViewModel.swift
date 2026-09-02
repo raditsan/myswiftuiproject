@@ -10,20 +10,51 @@ import Combine
 
 @MainActor
 public final class PostDetailViewModel: ObservableObject {
-    @Published public var post: PostEntity
+    @Published public var state: ViewState<PostEntity> = .idle
     @Published public var titleInput: String = ""
     @Published public var bodyInput: String = ""
     @Published public var isLoading = false
     @Published public var errorMessage: String?
     @Published public var isShowingEditSheet = false
 
+    public let postId: Int
+
+    @Injected(\.fetchPostDetailUseCase) private var fetchPostDetailUseCase
     @Injected(\.updatePostUseCase) private var updatePostUseCase
     @Injected(\.deletePostUseCase) private var deletePostUseCase
 
+    /// Init from full entity (existing flow from HomeView)
     public init(post: PostEntity) {
-        self.post = post
+        self.postId = post.id
+        self.state = .success(post)
         self.titleInput = post.title
         self.bodyInput = post.body
+    }
+
+    /// Init from ID only (deeplink flow)
+    public init(postId: Int) {
+        self.postId = postId
+        self.state = .loading
+    }
+
+    /// Computed property for easy access to post data
+    public var post: PostEntity? {
+        if case .success(let post) = state { return post }
+        return nil
+    }
+
+    /// Fetches the post from API when initialized with ID only.
+    /// No-op when already loaded via full entity init.
+    public func loadPost() async {
+        guard case .loading = state else { return }
+        do {
+            let post = try await fetchPostDetailUseCase.execute(id: postId)
+            self.state = .success(post)
+            self.titleInput = post.title
+            self.bodyInput = post.body
+        } catch {
+            self.state = .error(error.localizedDescription)
+        }
     }
 
     public func updatePost() async {
@@ -39,13 +70,13 @@ public final class PostDetailViewModel: ObservableObject {
         errorMessage = nil
 
         do {
-            let updated = try await updatePostUseCase.execute(id: post.id, title: trimmedTitle, body: trimmedBody)
-            self.post = updated
+            let updated = try await updatePostUseCase.execute(id: postId, title: trimmedTitle, body: trimmedBody)
+            self.state = .success(updated)
             self.isShowingEditSheet = false
-            AppLogger.shared.info("Successfully updated post \(post.id)", category: .general)
+            AppLogger.shared.info("Successfully updated post \(postId)", category: .general)
         } catch {
             errorMessage = error.localizedDescription
-            AppLogger.shared.error("Failed to update post \(post.id): \(error.localizedDescription)", category: .network)
+            AppLogger.shared.error("Failed to update post \(postId): \(error.localizedDescription)", category: .network)
         }
 
         isLoading = false
@@ -56,13 +87,13 @@ public final class PostDetailViewModel: ObservableObject {
         errorMessage = nil
 
         do {
-            try await deletePostUseCase.execute(id: post.id)
-            AppLogger.shared.info("Successfully deleted post \(post.id)", category: .general)
+            try await deletePostUseCase.execute(id: postId)
+            AppLogger.shared.info("Successfully deleted post \(postId)", category: .general)
             isLoading = false
             return true
         } catch {
             errorMessage = error.localizedDescription
-            AppLogger.shared.error("Failed to delete post \(post.id): \(error.localizedDescription)", category: .network)
+            AppLogger.shared.error("Failed to delete post \(postId): \(error.localizedDescription)", category: .network)
             isLoading = false
             return false
         }

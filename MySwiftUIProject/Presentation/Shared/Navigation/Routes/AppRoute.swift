@@ -12,7 +12,9 @@ public enum AppRoute: AppRouteType {
     case splash
     case home
     case settings
+    case deeplinkFetch(DeeplinkEntryPoint)
     case postDetail(PostEntity)
+    case postDetailById(Int)
     case demo(PopBackDemoRoute)
     case booking(BookingRoute)
     case payment(PaymentRoute)
@@ -29,7 +31,11 @@ public enum AppRoute: AppRouteType {
             return .home
         case .settings:
             return .settings
+        case .deeplinkFetch:
+            return .deeplinkFetch
         case .postDetail:
+            return .postDetail
+        case .postDetailById:
             return .postDetail
         case .demo(let subRoute):
             return .demo(subRoute.demoDestination)
@@ -57,8 +63,12 @@ public enum AppRoute: AppRouteType {
             HomeView()
         case .settings:
             SettingsView()
+        case .deeplinkFetch(let entryPoint):
+            DeeplinkLoaderView(entryPoint: entryPoint)
         case .postDetail(let post):
-            PostDetailView(viewModel: PostDetailViewModel(post: post))
+            PostDetailView(post: post)
+        case .postDetailById(let id):
+            PostDetailView(postId: id)
         case .demo(let subRoute):
             subRoute.makeView()
         case .booking(let subRoute):
@@ -80,6 +90,34 @@ public enum AppRoute: AppRouteType {
         switch self {
         case .sheet(let subRoute):
             return subRoute.sheetConfiguration
+        default:
+            return nil
+        }
+    }
+
+    // MARK: - Deep Link
+
+    public static var deepLinkHost: String? { nil }
+
+    public static func deepLinkResolve(pathComponents: [String]) -> AppRoute? {
+        let host = pathComponents.first ?? ""
+        let subComponents = Array(pathComponents.dropFirst())
+
+        switch host {
+        case "settings":
+            return .settings
+        case "home":
+            return .home
+        case "post":
+            if let idString = subComponents.first, let id = Int(idString) {
+                return .postDetailById(id)
+            }
+            return nil
+        case "post-preload":
+            if let idString = subComponents.first, let id = Int(idString) {
+                return .deeplinkFetch(.post(id: id))
+            }
+            return nil
         default:
             return nil
         }

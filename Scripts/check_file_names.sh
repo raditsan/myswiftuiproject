@@ -45,8 +45,8 @@ validate_suffix "${SRCROOT_DIR}/MySwiftUIProject/Data/LocalDataSource" "(Remote|
 validate_suffix "${SRCROOT_DIR}/MySwiftUIProject/Presentation/Shared/Navigation/Routes" "Route\.swift$" "Files in Navigation/Routes must end with Route.swift"
 validate_suffix "${SRCROOT_DIR}/MySwiftUIProject/Presentation/Shared/Navigation/Destinations" "Destination\.swift$" "Files in Navigation/Destinations must end with Destination.swift"
 
-# Features (Views & ViewModels)
-validate_suffix "${SRCROOT_DIR}/MySwiftUIProject/Presentation/Feature" "(View|Views|ViewModel)\.swift$" "Files in Presentation/Feature must end with View.swift, Views.swift, or ViewModel.swift"
+# Features (Views, ViewModels, Flows, & Factories)
+validate_suffix "${SRCROOT_DIR}/MySwiftUIProject/Presentation/Feature" "(View|Views|ViewModel|Flow|Flows|Factory)\.swift$" "Files in Presentation/Feature must end with View.swift, Views.swift, ViewModel.swift, Flow.swift, or Factory.swift"
 
 # Check if any validation failed
 if [ -f /tmp/naming_check_fail ]; then

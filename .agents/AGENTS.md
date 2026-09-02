@@ -208,7 +208,7 @@ We follow a decentralized, type-safe navigation system based on modular routes:
      - `Data/RemoteDataSource/` and `Data/LocalDataSource/` -> `RemoteDataSource.swift` / `LocalDataSource.swift`
      - `Presentation/Shared/Navigation/Routes/` -> `Route.swift`
      - `Presentation/Shared/Navigation/Destinations/` -> `Destination.swift`
-     - `Presentation/Feature/` -> `View.swift`, `Views.swift`, or `ViewModel.swift`
+     - `Presentation/Feature/` -> `View.swift`, `Views.swift`, `ViewModel.swift`, `Flow.swift`, or `Factory.swift`
 3. **SwiftGen**:
    - Configured in `swiftgen.yml`. Runs automatically on Build Phase.
 4. **Feature Automation Scripts**:
